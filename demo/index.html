@@ -201,7 +201,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.07.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.13.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -312,7 +312,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.07.1";
+const VERSION = "2026.12.13.1";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -1846,6 +1846,58 @@ async function signedOk(x) {
 const pluginApp = { api: PLUGIN_API, hooks, services, store, $, esc,
   settings: html => { const d = document.createElement("div"); d.innerHTML = html; $("plugin-settings").append(d); return d; },
   refresh: () => { fillModels(); showTune(); showBulk(); if (view === "models") renderPacks(); } };
+// Plus — any number of your own workers, Fine-tune, Bulk requests, and workers on Modal. All of it is here in the app;
+// the Plus file a buyer adds (Settings → Plugins, signed, id "plus") only turns it on, so app updates reach buyers without a new file.
+// Plus files up to 2026.10.29 still carry the old copy of this code — it is not run, the signature alone counts.
+let plusOn = false;
+function plusFeatures(app) {
+  if (plusOn) return;
+  plusOn = true;
+  app.hooks.ownLimit = Infinity;
+  const box = app.settings(`<label id="tune-row"><input id="tune" type="checkbox"><span>Fine-tune</span></label>
+  <div class="hint">The <b>LoRA</b> button next to Send becomes <b>Tune</b>: LoRA strengths and the chosen models' own values (steps, CFG, sampler …), all in one place — the same values are also under each model in <b>Models</b>. Off = every model as its maker set it, and LoRAs at 0.8.</div>`);
+  const tune = box.querySelector("#tune");
+  tune.checked = !!app.store.get("tune", false);
+  app.hooks.tune = () => !!app.store.get("tune", false);
+  tune.addEventListener("change", () => { app.store.set("tune", tune.checked); app.refresh(); });
+
+  // Bulk requests — every line of the box is a prompt; RunPod gets them as one batch (runBulk)
+  const bulkBox = app.settings(`<label id="bulk-row"><input id="bulk" type="checkbox"><span>Bulk requests</span></label>
+  <div class="hint">Every line in the box is a prompt of its own, and <b>… ×3</b> at the end of a line makes 3 of it (or the number in the <b>×1</b> box next to Seed). RunPod gets them all at once as a Bulk request and makes them when it has room — it can take a while. You can close the page meanwhile: open it again in this same browser and they come in. Models on Modal make them as usual, only while the page is open. <a href="https://cobaltpear.github.io/docs/bulk-requests/" target="_blank" rel="noopener">More ↗</a></div>`);
+  const bulk = bulkBox.querySelector("#bulk");
+  bulk.checked = !!app.store.get("bulk", false);
+  app.hooks.bulk = () => !!app.store.get("bulk", false);
+  bulk.addEventListener("change", () => { app.store.set("bulk", bulk.checked); app.refresh(); });
+
+  // Modal — an endpoint is the worker's web address (https://….modal.run), answering like RunPod: /run · /status/<id> · /cancel/<id>,
+  // with the CP_KEY the worker was deployed with (its README «Or run it on Modal»).
+  const modalBox = app.settings(`<label for="modal-key">Modal worker key</label>
+  <input id="modal-key" type="password" autocomplete="off" placeholder="The CP_KEY you gave modal secret create">
+  <div class="hint">For workers on Modal: paste the worker's address (<code>https://….modal.run</code>) where a model asks for its endpoint ID.
+  <a href="#" id="modal-setup">Download the Modal setup</a> — double-click it (needs Python from python.org): it signs you in to Modal, puts a worker there and shows its address and key. It stops before anything goes to Modal — not sure what it does? Give the downloaded file itself to an AI (ChatGPT, Claude …) and ask.</div>`);
+  const modalKey = modalBox.querySelector("#modal-key");
+  modalKey.value = app.store.get("modal-key", "");
+  modalKey.addEventListener("input", () => app.store.set("modal-key", modalKey.value.trim()));
+  const SETUP = "\"\"\"Cobalt Pear — puts a worker on your Modal account (modal.com), so you never type a command.\nDouble-click this file (Python 3.10 or newer from python.org must be installed), or: python cobaltpear-modal-setup.py [worker's GitHub address]\n\nWhat it does, all on this computer and your own Modal account:\n  1. installs Modal's tool in its own folder (~/CobaltPear/modal/.venv)\n  2. signs you in to Modal (opens a page in your browser) — once\n  3. makes the worker key (the password the app sends) and keeps it in ~/CobaltPear/modal/key.txt\n  4. downloads the worker from GitHub and stops, so you can look at its files first;\n     on Enter, puts your Civitai token into its Dockerfile and deploys it\n  5. shows the worker's address and key to paste into Cobalt Pear → Settings\nRun it again with the same worker to update it.\nNot sure what this does? Give this very file to an AI (ChatGPT, Claude …) and ask it.\n\"\"\"\nimport io, json, os, re, secrets, shutil, subprocess, sys, urllib.request, venv, zipfile\nfrom getpass import getpass\nfrom pathlib import Path\n\nHOME = Path.home() / \"CobaltPear\" / \"modal\"\nVENV = HOME / \".venv\"\nKEY = HOME / \"key.txt\"\nCIVITAI = HOME / \"civitai-token.txt\"\nPY = VENV / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")\nSECRET = \"cobaltpear-key\"\n\n\ndef say(s=\"\"):\n    print(s, flush=True)\n\n\ndef modal(*args, capture=False, cwd=None):\n    r = subprocess.run([str(PY), \"-m\", \"modal\", *args], cwd=cwd, text=True, encoding=\"utf-8\", errors=\"replace\",\n                       stdout=subprocess.PIPE if capture else None, stderr=subprocess.STDOUT if capture else None)\n    return r.returncode, (r.stdout or \"\")\n\n\ndef install():\n    if not PY.exists():\n        say(\"1/5  Installing Modal's tool (once, about a minute) …\")\n        venv.EnvBuilder(with_pip=True).create(VENV)\n    else:\n        say(\"1/5  Checking Modal's tool for updates …\")\n    subprocess.run([str(PY), \"-m\", \"pip\", \"install\", \"-q\", \"--disable-pip-version-check\", \"-U\", \"modal\"], check=True)\n\n\ndef sign_in():\n    if (Path.home() / \".modal.toml\").exists() or os.environ.get(\"MODAL_TOKEN_ID\"):\n        say(\"2/5  Signed in to Modal already.\")\n        return\n    say(\"2/5  Sign in to Modal: a page opens in your browser — sign in (or make an account) and press Approve.\")\n    if modal(\"setup\")[0] != 0:\n        raise SystemExit(\"Modal sign-in didn't finish. Run this again.\")\n\n\ndef worker_key():\n    code, out = modal(\"secret\", \"list\", \"--json\", capture=True)\n    have = code == 0 and SECRET in out\n    if have and KEY.exists():\n        say(\"3/5  Worker key: the one made before (key.txt).\")\n        return KEY.read_text().strip()\n    key = secrets.token_urlsafe(24)\n    # a new key replaces the old one for every worker on this Modal account — they take it when they next start\n    if modal(\"secret\", \"create\", SECRET, f\"CP_KEY={key}\", \"--force\", capture=True)[0] != 0:\n        raise SystemExit(\"Couldn't save the worker key on Modal. Run this again.\")\n    KEY.write_text(key + \"\\n\")\n    say(\"3/5  Worker key made\" + (\" (it replaces the earlier one — put the new key in Cobalt Pear).\" if have else \".\"))\n    return key\n\n\ndef download(repo):\n    m = re.match(r\"(?:https?://)?github\\.com/([\\w.-]+)/([\\w.-]+?)(?:\\.git)?/?(?:[#?].*)?$\", repo.strip())\n    if not m:\n        raise SystemExit(\"That isn't a GitHub address like https://github.com/<owner>/<worker>.\")\n    owner, name = m.groups()\n    say(f\"4/5  Downloading {owner}/{name} …\")\n    try:\n        data = urllib.request.urlopen(f\"https://codeload.github.com/{owner}/{name}/zip/HEAD\", timeout=120).read()\n    except Exception as e:\n        raise SystemExit(f\"Couldn't download it ({e}). Is the address right, and is the repo public?\")\n    folder = HOME / name.lower()  # the folder's name is the worker's name on Modal\n    shutil.rmtree(folder, ignore_errors=True)\n    with zipfile.ZipFile(io.BytesIO(data)) as z:\n        top = z.namelist()[0].split(\"/\")[0] + \"/\"\n        for f in z.infolist():\n            if f.is_dir() or not f.filename.startswith(top):\n                continue\n            out = folder / f.filename[len(top):]\n            out.parent.mkdir(parents=True, exist_ok=True)\n            out.write_bytes(z.read(f))\n    if not (folder / \"modal_app.py\").exists():\n        raise SystemExit(\"This worker has no modal_app.py — it runs on RunPod only.\")\n    say(f\"     Its files are in {folder} — nothing is on Modal yet. To check them first, give them to an AI and close this window;\")\n    if sys.stdin and sys.stdin.isatty():\n        input(\"     to go on, press Enter … \")\n    return folder\n\n\ndef civitai(folder):\n    df = folder / \"Dockerfile\"\n    text = df.read_text(encoding=\"utf-8\")\n    m = re.search(r\"^ARG CIVITAI_TOKEN=(.*)$\", text, re.M)\n    if not m:\n        return\n    needed = \"PASTE_YOUR_CIVITAI_TOKEN_HERE\" in m.group(1)\n    token = CIVITAI.read_text().strip() if CIVITAI.exists() else \"\"\n    if not token:\n        say(\"     Civitai token (civitai.com → Account settings → Security & Apps → API Keys)\"\n            + (\" — this model needs it.\" if needed else \" — Enter to skip.\"))\n        token = getpass(\"     Paste it (it won't show): \").strip()\n        if not token and needed:\n            raise SystemExit(\"This model downloads from Civitai and needs the token.\")\n        if token:\n            CIVITAI.write_text(token + \"\\n\")\n    if token:\n        df.write_text(text[:m.start()] + f\"ARG CIVITAI_TOKEN={token}\" + text[m.end():], encoding=\"utf-8\")\n\n\ndef deploy(folder):\n    say(\"5/5  Building and deploying — the first time takes 10–20 minutes. You can leave this window open and wait.\")\n    p = subprocess.Popen([str(PY), \"-m\", \"modal\", \"deploy\", \"modal_app.py\"], cwd=folder, text=True, encoding=\"utf-8\", errors=\"replace\",\n                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)\n    url = None\n    for line in p.stdout:\n        print(line, end=\"\", flush=True)\n        url = url or (re.search(r\"https://\\S+-api\\S*\\.modal\\.run\", line) or [None])[0]\n    if p.wait() != 0 or not url:\n        raise SystemExit(\"The deploy didn't finish — see the lines above. A new Modal account needs a payment method for GPUs (modal.com → Settings → Billing).\")\n    return url\n\n\ndef main():\n    HOME.mkdir(parents=True, exist_ok=True)\n    repo = sys.argv[1] if len(sys.argv) > 1 else input(\"The worker's GitHub address (from Cobalt Pear's models page): \")\n    install()\n    sign_in()\n    key = worker_key()\n    folder = download(repo)\n    df = folder / \"Dockerfile\"\n    plain = df.read_text(encoding=\"utf-8\")\n    civitai(folder)\n    try:\n        url = deploy(folder)\n    finally:  # the token stays in civitai-token.txt only, not in the worker's folder\n        df.write_text(plain, encoding=\"utf-8\")\n    (HOME / \"workers.txt\").open(\"a\").write(f\"{folder.name}  {url}\\n\")\n    say(\"\\nDone. In Cobalt Pear:\")\n    say(f\"  • the model's endpoint ID → {url}\")\n    say(f\"  • Settings → Modal worker key → {key}\")\n    say(f\"Both are also in {HOME}.\")\n\n\nif __name__ == \"__main__\":\n    try:\n        main()\n    except KeyboardInterrupt:\n        say(\"\\nStopped.\")\n    except (SystemExit, Exception) as e:  # keep the window open to show what went wrong\n        say(f\"\\n✗ {e}\")\n    if sys.stdin and sys.stdin.isatty():\n        input(\"\\nPress Enter to close.\")\n";  // build.py puts src/modal-setup.py here
+  modalBox.querySelector("#modal-setup").addEventListener("click", e => {
+    e.preventDefault();
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([SETUP], { type: "text/x-python" })), download: "cobaltpear-modal-setup.py" });
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  async function modalCall(url, body) {
+    const r = await fetch(url, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+                                 headers: { "Content-Type": "application/json", Authorization: "Bearer " + app.store.get("modal-key", "") } });
+    if (r.status === 401) throw new Error("Wrong Modal worker key — it must match the CP_KEY the worker was deployed with");
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || j.detail || `Modal error ${r.status}`);
+    return j;
+  }
+  const base = ep => ep.replace(/\/+$/, "");
+  app.services.modal = { name: "Modal", owns: ep => /^https:\/\/[\w.-]+\.modal\.run\/?$/.test(ep || ""), needsKey: () => !app.store.get("modal-key", ""),
+    submit: async (ep, input) => (await modalCall(`${base(ep)}/run`, { input })).id,
+    poll: async (ep, id) => { const s = await modalCall(`${base(ep)}/status/${id}`); return { status: s.status, output: s.output, error: s.error }; },
+    cancel: (ep, id) => modalCall(`${base(ep)}/cancel/${id}`, {}) };
+}
 const plugins = store.get("plugins", []), running = [];
 function showPlugins() {
   $("plugin-list").innerHTML = running.map(x => `<div class="add"><span>✓ ${esc(x.name)} · ${esc(x.version)}</span>${BUNDLED.includes(x) ? "" : `<button class="pill" type="button" data-plugin-del="${esc(x.id)}">Remove</button>`}</div>`).join("");
@@ -1853,7 +1905,7 @@ function showPlugins() {
 async function startPlugins() {
   for (const x of [...BUNDLED, ...plugins.filter(x => !BUNDLED.some(b => b.id === x.id))]) {
     if (x.api !== PLUGIN_API || !await signedOk(x)) continue;
-    try { new Function("app", x.code)(pluginApp); running.push(x); } catch (e) { console.error(`plugin ${x.name}:`, e); }
+    try { x.id === "plus" ? plusFeatures(pluginApp) : new Function("app", x.code)(pluginApp); running.push(x); } catch (e) { console.error(`plugin ${x.name}:`, e); }
   }
   showPlugins();
   if (running.length) pluginApp.refresh();
