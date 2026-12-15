@@ -194,6 +194,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label for="key">RunPod API key</label>
   <input id="key" type="password" autocomplete="off" placeholder="rpa_...">
   <div class="hint">The key is saved only in this browser as you type — to forget it, clear it. Use a key with <b>All</b> access, in a browser only you use. <a href="https://cobaltpear.github.io/docs/setup/#make-an-api-key" target="_blank" rel="noopener">How to make one ↗</a></div>
+  <div id="features"></div>
   <label>Plugins</label>
   <div id="plugin-list"></div>
   <div class="add"><label class="pill">Add a plugin file…<input id="plugin-load" type="file" accept=".json,application/json" hidden></label></div>
@@ -202,14 +203,14 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.13.7 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.15.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
   <div class="saved"><b>Cobalt Pear is free to use.</b></div>
   <ul class="hint">
-    <li><b>Free:</b> every model in the list and one worker of your own.</li>
-    <li><b>Plus</b> — <s>$29</s> <b>$19</b> launch price until December 31, 2026, paid once: any number of your own workers, Fine-tune, Bulk requests, and workers on Modal. 12 months of updates or more from the day you buy. <a href="https://cobaltpear.github.io/docs/plus/" target="_blank" rel="noopener">What Plus adds ↗</a> · <a href="https://cobaltpear.gumroad.com/l/plus/LAUNCH" target="_blank" rel="noopener">Get Plus ↗</a></li>
+    <li><b>Free:</b> every model in the list, one worker of your own, Fine-tune, Bulk requests and workers on Modal.</li>
+    <li><b>Plus</b> — <s>$29</s> <b>$19</b> launch price until December 31, 2026: add as many workers of your own as you like until the month in its name (Plus 2027.12 = through December 2027). The ones you made keep working after it; renewing costs less. <a href="https://cobaltpear.github.io/docs/plus/" target="_blank" rel="noopener">What Plus adds ↗</a> · <a href="https://cobaltpear.gumroad.com/l/plus/LAUNCH" target="_blank" rel="noopener">Get Plus ↗</a></li>
   </ul>
   <div class="hint">You pay RunPod for the GPU, by the second, only while a worker is making pictures. A worker turns itself off when idle and then costs nothing. <a href="https://cobaltpear.github.io/docs/cost-and-speed/" target="_blank" rel="noopener">Cost and speed ↗</a></div>
 </div></div>
@@ -313,11 +314,11 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
  * Cobalt Pear — Copyright © 2026 Cobalt Pear. All rights reserved. Proprietary software, not open source.
  *
  * LICENSE NOTICE — PLUS FEATURES
- * Plus features (Fine-tune, Bulk requests, workers on Modal, more than one of your own workers, and every feature gated by
- * plusHas) are licensed ONLY to buyers of Cobalt Pear Plus (https://cobaltpear.gumroad.com/l/plus), and only for the months
- * of updates stated in their signed Plus file. Having this code in your browser does not license you to use them.
+ * The Plus feature (adding more than one worker of your own) is licensed ONLY to buyers of Cobalt Pear Plus
+ * (https://cobaltpear.gumroad.com/l/plus), and only until the month stated in their signed Plus file. Having this code in
+ * your browser does not license you to use it.
  *
- * The signed-file check that turns Plus on (signedOk · plusUntil · plusHas · plusFeatures) is a technological protection
+ * The signed-file check that turns Plus on (signedOk · plusUntil · thisMonth · plusFeatures) is a technological protection
  * measure. Removing, bypassing, forging, patching or disabling it — including calling plusFeatures yourself, changing a
  * date, editing this file, or running code in the browser console to the same end — is unlicensed use of copyrighted
  * software and may violate anti-circumvention law (for example 17 U.S.C. § 1201 in the US, Article 6 of EU Directive
@@ -342,7 +343,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.13.7";
+const VERSION = "2026.12.15.1";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -1094,7 +1095,7 @@ function addPack(data, name, src) {
   if (src) p.src = src;
   // at the limit of your own workers, another one asks to take that one's place
   const old = isOwn(p) && !customAllowed() ? packs.filter(x => isOwn(x) && x.id !== p.id) : [];
-  if (old.length && !confirm(`Use «${p.label}» instead of ${old.map(x => `«${x.label}»`).join(", ")}?\n\n${old.length > 1 ? "They leave" : "It leaves"} Models with ${old.length > 1 ? "their" : "its"} endpoint ID and LoRAs.`)) return false;
+  if (old.length && !confirm(`Use «${p.label}» instead of ${old.map(x => `«${x.label}»`).join(", ")}?\n\n${old.length > 1 ? "They leave" : "It leaves"} Models with ${old.length > 1 ? "their" : "its"} endpoint ID and LoRAs.${plusEnded ? `\n\nPlus ${plusMonth} has ended — renew it (Settings → Plugins) to add more.` : ""}`)) return false;
   for (const x of old) forgetPack(x.id);
   packs = packs.filter(x => x.id !== p.id).concat(p);
   store.set(PACKS_KEY, packs);
@@ -1205,7 +1206,7 @@ addEventListener("hashchange", showView);
 $("models-form").addEventListener("submit", e => { e.preventDefault(); location.hash = ""; });  // Done = back to the chat
 $("settings-form").addEventListener("submit", e => { e.preventDefault(); location.hash = ""; });  // Enter = back to the chat
 // Backup — everything this site keeps in localStorage (plugins too) except keys and tokens; results stay in IndexedDB
-const SECRET = ["key", "hf-token", "civitai-token"];
+const SECRET = ["key", "hf-token", "civitai-token", "seen-month"];  // seen-month is no secret, but an old backup must never take it back
 const secret = k => SECRET.includes(k) || k.endsWith("-key");  // a plugin's own key too (modal-key …)
 const backupKeys = () => Object.keys(localStorage).filter(k => k.startsWith(NS) && (NS || !k.startsWith("demo.")) && !secret(k.slice(NS.length)));
 $("backup-save").addEventListener("click", () => {
@@ -1223,6 +1224,15 @@ $("backup-load").addEventListener("change", async e => {
   let b;
   try { b = JSON.parse(await f.text()); } catch {}
   if (b?.app !== "cobaltpear" || typeof b.data !== "object") { $("backup-state").textContent = "That file is not a Cobalt Pear backup."; return; }
+  // your own workers come back only up to what this browser may hold (Plus, or what it has already) — the rest stay in the file
+  try {
+    const own = JSON.parse(b.data[PACKS_KEY] || "[]").filter(isOwn), room = Math.max(hooks.ownLimit, ownWorkers());
+    if (own.length > room) {
+      const left = new Set(own.slice(room).map(p => p.id));
+      b.data[PACKS_KEY] = JSON.stringify(JSON.parse(b.data[PACKS_KEY]).filter(p => !left.has(p.id)));
+      alert(`${left.size} of your own workers stay out — this browser can add ${room}. Plus lets you add any number.`);
+    }
+  } catch {}
   try { for (const [k, v] of Object.entries(b.data)) if (!secret(k) && typeof v === "string") localStorage.setItem(NS + k, v); } catch { $("backup-state").textContent = "This browser would not save it."; return; }
   location.reload();  // every list is read at start, so start again with what came back
 });
@@ -1878,24 +1888,33 @@ async function signedOk(x) {
 const pluginApp = { api: PLUGIN_API, hooks, services, store, $, esc,
   settings: html => { const d = document.createElement("div"); d.innerHTML = html; $("plugin-settings").append(d); return d; },
   refresh: () => { fillModels(); showTune(); showBulk(); if (view === "models") renderPacks(); } };
-// Plus — any number of your own workers, Fine-tune, Bulk requests, and workers on Modal. All of it is here in the app;
+// Plus — adding any number of your own workers until the month in the Plus file. It is here in the app;
 // the Plus file a buyer adds (Settings → Plugins, signed, id "plus") only turns it on, so app updates reach buyers without a new file.
-// Plus files up to 2026.10.29 still carry the old copy of this code — it is not run, the signature alone counts.
+// Plus files up to 2026.10.29 still carry the old copy of the Plus code — it is not run, the signature alone counts.
 // ⚖️ Licensed code — read the LICENSE NOTICE at the top of this script before changing anything here. Bypassing it is not permitted.
-// A Plus file's signed «version» is the last month of updates it paid for — "2027.12" = the Gumroad product «Cobalt Pear Plus 2027.12».
+// A Plus file's signed «version» is its last month — "2027.12" = the Gumroad product «Cobalt Pear Plus 2027.12».
 // Files up to 2026.10.29 carried a date instead; all of them were sold as Plus 2027.12.
-// Each Plus feature names the month it came out (plusHas("2028.02")): it is on only when that month is within the file's updates,
-// so a newer app never hands out what came after. A newer Plus file (bought or renewed) replaces the old one.
+// After that month the workers already there keep working; only adding stops at the free one. A newer Plus file (bought or renewed) replaces the old one.
 const plusUntil = v => /^\d{4}\.\d{2}$/.test(v) ? v : "2027.12";
-let plusOn = false, plusMonth = "";
-const plusHas = since => plusMonth >= since;  // "YYYY.MM" compares as text
+// This month, "YYYY.MM" — never behind the newest app this browser has run or heard of, so turning the PC's clock back does not help
+const monthOf = v => /^\d{4}\.\d{2}/.test(v || "") ? v.slice(0, 7) : "";
+function thisMonth(heard) {
+  const m = [new Date().toISOString().slice(0, 7).replace("-", "."), monthOf(VERSION), monthOf(heard), store.get("seen-month", "")].sort().pop();
+  store.set("seen-month", m);
+  return m;
+}
+let plusOn = false, plusEnded = false, plusMonth = "";
 function plusFeatures(app, until) {
   if (plusOn) return;
   plusOn = true;
   plusMonth = until;
-  if (!plusHas("2026.10")) return;  // everything below came out in 2026.10 (the first Plus)
-  app.hooks.ownLimit = Infinity;
-  const box = app.settings(`<label id="tune-row"><input id="tune" type="checkbox"><span>Fine-tune</span></label>
+  plusEnded = thisMonth() > until;  // "YYYY.MM" compares as text
+  if (!plusEnded) app.hooks.ownLimit = Infinity;
+}
+// Free for everyone: Fine-tune, Bulk requests and workers on Modal
+function features(app) {
+  const add = html => { const d = document.createElement("div"); d.innerHTML = html; $("features").append(d); return d; };
+  const box = add(`<label id="tune-row"><input id="tune" type="checkbox"><span>Fine-tune</span></label>
   <div class="hint">The <b>LoRA</b> button next to Send becomes <b>Tune</b>: LoRA strengths and the chosen models' own values (steps, CFG, sampler …), all in one place — the same values are also under each model in <b>Models</b>. Off = every model as its maker set it, and LoRAs at 0.8.</div>`);
   const tune = box.querySelector("#tune");
   tune.checked = !!app.store.get("tune", false);
@@ -1903,7 +1922,7 @@ function plusFeatures(app, until) {
   tune.addEventListener("change", () => { app.store.set("tune", tune.checked); app.refresh(); });
 
   // Bulk requests — every line of the box is a prompt; RunPod gets them as one batch (runBulk)
-  const bulkBox = app.settings(`<label id="bulk-row"><input id="bulk" type="checkbox"><span>Bulk requests</span></label>
+  const bulkBox = add(`<label id="bulk-row"><input id="bulk" type="checkbox"><span>Bulk requests</span></label>
   <div class="hint">Every line in the box is a prompt of its own, and <b>… ×3</b> at the end of a line makes 3 of it (or the number in the <b>×1</b> box next to Seed). RunPod gets them all at once as a Bulk request and makes them when it has room — it can take a while. You can close the page meanwhile: open it again in this same browser and they come in. Models on Modal make them as usual, only while the page is open. <a href="https://cobaltpear.github.io/docs/bulk-requests/" target="_blank" rel="noopener">More ↗</a></div>`);
   const bulk = bulkBox.querySelector("#bulk");
   bulk.checked = !!app.store.get("bulk", false);
@@ -1912,7 +1931,7 @@ function plusFeatures(app, until) {
 
   // Modal — an endpoint is the worker's web address (https://….modal.run), answering like RunPod: /run · /status/<id> · /cancel/<id>,
   // with the CP_KEY the worker was deployed with (its README «Or run it on Modal»).
-  const modalBox = app.settings(`<label for="modal-key">Modal worker key</label>
+  const modalBox = add(`<label for="modal-key">Modal worker key</label>
   <input id="modal-key" type="password" autocomplete="off" placeholder="The CP_KEY you gave modal secret create">
   <div class="hint">For workers on Modal: paste the worker's address (<code>https://….modal.run</code>) where a model asks for its endpoint ID.
   <a href="#" id="modal-setup">Download the Modal setup</a> — double-click it (needs Python from python.org): it signs you in to Modal, puts a worker there and shows its address and key. It stops before anything goes to Modal — not sure what it does? Give the downloaded file itself to an AI (ChatGPT, Claude …) and ask.</div>`);
@@ -1941,15 +1960,16 @@ function plusFeatures(app, until) {
 }
 const plugins = store.get("plugins", []), running = [];
 function showPlugins() {
-  $("plugin-list").innerHTML = running.map(x => `<div class="add"><span>✓ ${esc(x.name)} · ${x.id === "plus" ? `updates until ${esc(plusUntil(x.version))}` : esc(x.version)}</span>${BUNDLED.includes(x) ? "" : `<button class="pill" type="button" data-plugin-del="${esc(x.id)}">Remove</button>`}</div>`).join("");
+  $("plugin-list").innerHTML = running.map(x => `<div class="add"><span>✓ ${esc(x.name)} · ${x.id === "plus" ? (plusEnded ? `ended ${esc(plusMonth)} — your workers keep working · <a href="https://cobaltpear.gumroad.com/l/plus" target="_blank" rel="noopener">Renew ↗</a>` : `add workers until ${esc(plusMonth)}`) : esc(x.version)}</span>${BUNDLED.includes(x) ? "" : `<button class="pill" type="button" data-plugin-del="${esc(x.id)}">Remove</button>`}</div>`).join("");
 }
 async function startPlugins() {
+  features(pluginApp);
   for (const x of [...BUNDLED, ...plugins.filter(x => !BUNDLED.some(b => b.id === x.id))]) {
     if (x.api !== PLUGIN_API || !await signedOk(x)) continue;
     try { x.id === "plus" ? plusFeatures(pluginApp, plusUntil(x.version)) : new Function("app", x.code)(pluginApp); running.push(x); } catch (e) { console.error(`plugin ${x.name}:`, e); }
   }
   showPlugins();
-  if (running.length) pluginApp.refresh();
+  pluginApp.refresh();
 }
 $("plugin-load").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -1981,6 +2001,7 @@ async function checkUpdate() {
   if (!UPDATE_URL) return;
   try {
     const v = (await (await fetch(UPDATE_URL, { cache: "no-store" })).json()).version;
+    thisMonth(v);  // the newest app out is never in the future
     if (!newer(v, VERSION)) return;
     // opened from the site itself = the browser kept an old copy (Pages lets it cache 10 min) — fetch the new one once, by a new address
     const u = new URL(location.href);
