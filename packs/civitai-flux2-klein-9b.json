@@ -1,0 +1,191 @@
+{
+  "format": "pack/1",
+  "engine": "comfyui",
+  "kind": "Text To Image",
+  "id": "civitai-flux2-klein-9b",
+  "label": "FLUX.2 Klein 9B Universal",
+  "note": "Paste a Civitai model link in Cobalt Pear's «Your own worker» to set it up for that model. Official settings: 4 steps, euler, no CFG (distilled). Others follow the model page. 1 to 4 megapixels.",
+  "civitai": "flux2-klein-9b",
+  "sizes": [
+    [
+      1024,
+      1024,
+      "Square"
+    ],
+    [
+      1536,
+      1024,
+      "Landscape 3:2"
+    ],
+    [
+      1024,
+      1536,
+      "Portrait 2:3"
+    ],
+    [
+      1920,
+      1280,
+      "Large landscape"
+    ],
+    [
+      1280,
+      1920,
+      "Large portrait"
+    ]
+  ],
+  "size_step": 16,
+  "workflow": {
+    "10": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "model.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "11": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen_3_8b_fp8mixed.safetensors",
+        "type": "flux2",
+        "device": "default"
+      }
+    },
+    "12": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "flux2-vae.safetensors"
+      }
+    },
+    "6": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "11",
+          0
+        ],
+        "text": ""
+      }
+    },
+    "22": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "model": [
+          "10",
+          0
+        ],
+        "conditioning": [
+          "6",
+          0
+        ]
+      }
+    },
+    "16": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "euler"
+      }
+    },
+    "17": {
+      "class_type": "Flux2Scheduler",
+      "inputs": {
+        "steps": 4,
+        "width": 1024,
+        "height": 1536
+      }
+    },
+    "25": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 0
+      }
+    },
+    "5": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "width": 1024,
+        "height": 1536,
+        "batch_size": 1
+      }
+    },
+    "13": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "25",
+          0
+        ],
+        "guider": [
+          "22",
+          0
+        ],
+        "sampler": [
+          "16",
+          0
+        ],
+        "sigmas": [
+          "17",
+          0
+        ],
+        "latent_image": [
+          "5",
+          0
+        ]
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "13",
+          0
+        ],
+        "vae": [
+          "12",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "8",
+          0
+        ],
+        "filename_prefix": "civitai-flux2-klein-9b"
+      }
+    }
+  },
+  "prompt": [
+    [
+      "6",
+      "text"
+    ]
+  ],
+  "seed": [
+    [
+      "25",
+      "noise_seed"
+    ]
+  ],
+  "width": [
+    [
+      "5",
+      "width"
+    ],
+    [
+      "17",
+      "width"
+    ]
+  ],
+  "height": [
+    [
+      "5",
+      "height"
+    ],
+    [
+      "17",
+      "height"
+    ]
+  ]
+}
