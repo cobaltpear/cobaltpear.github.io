@@ -203,7 +203,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.19.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.21.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -277,7 +277,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.19.1";
+const VERSION = "2026.12.21.1";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -844,6 +844,9 @@ function setTweak(el) {
   if (typeof f.value === "number" && !isFinite(v) || typeof f.value === "string" && v === "") v = f.value;
   const t = tweaks[id] ||= {};
   if (v === f.value) delete t[k]; else t[k] = v;
+  // a value whose row is gone (the beta values once the scheduler isn't beta) goes with it
+  const left = new Set(tuneFields(packs.find(p => p.id === id)).map(f => JSON.stringify(f.path)));
+  for (const x of Object.keys(t)) if (!left.has(x)) delete t[x];
   if (!Object.keys(t).length) delete tweaks[id];
   store.set("tweaks", tweaks);
 }
@@ -1195,9 +1198,9 @@ function tuneFields(p) {
   const slot = new Set(SLOTS.flatMap(k => (p[k] || []).map(x => JSON.stringify(x))));
   const plain = v => typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.length <= 80 && !/\.(safetensors|ckpt|pt|pth|gguf|bin|png|jpe?g|webp|mp4)$/i.test(v);
   if ((p.engine || "comfyui") === "comfyui")
-    return Object.entries(p.workflow || {}).flatMap(([n, node]) => Object.entries(node.inputs || {})
+    return Object.entries(p.workflow || {}).flatMap(([n, node]) => [...Object.entries(node.inputs || {})
       .filter(([k, v]) => plain(v) && !slot.has(JSON.stringify([n, k])) && !/^(filename_prefix|text)$/.test(k))
-      .map(([k, v]) => ({ path: [n, k], label: `${node.class_type} · ${k}`, value: v })));
+      .map(([k, v]) => ({ path: [n, k], label: `${node.class_type} · ${k}`, value: v })), ...betaFields(p, n, node)]);
   const out = [], walk = (o, path) => { for (const [k, v] of Object.entries(o)) {
     const at = [...path, k];
     if (v && typeof v === "object" && !Array.isArray(v)) walk(v, at);
@@ -1218,7 +1221,23 @@ function tuned(p) {
     for (const s of path.slice(0, -1)) o = o?.[s];
     if (o && typeof o === "object") o[path.at(-1)] = v;
   }
+  if (comfy) for (const node of Object.values(q.workflow || {})) {
+    if (node.class_type !== "BasicScheduler" || !(BETA_A in node.inputs || BETA_B in node.inputs)) continue;
+    const { model, steps, scheduler, denoise = 1 } = node.inputs, alpha = node.inputs[BETA_A] ?? 0.6, beta = node.inputs[BETA_B] ?? 0.6;
+    delete node.inputs[BETA_A]; delete node.inputs[BETA_B];
+    // ComfyUI's own beta scheduler (BetaSamplingScheduler) takes the two values; BasicScheduler's «beta» is it at 0.6 / 0.6
+    if (scheduler === "beta" && denoise === 1) Object.assign(node, { class_type: "BetaSamplingScheduler", inputs: { model, steps, alpha, beta } });
+  }
   return q;
+}
+// the beta scheduler's two values, under a BasicScheduler while its scheduler is «beta» (the model's own or changed here).
+// They aren't in the pack: tuned() sends ComfyUI's BetaSamplingScheduler in its place when one is changed. Not with denoise below 1 (it has none).
+const BETA_A = "beta · alpha", BETA_B = "beta · beta";
+function betaFields(p, n, node) {
+  if (node.class_type !== "BasicScheduler" || (node.inputs.denoise ?? 1) !== 1) return [];
+  const t = tweaks[p.id] || {}, k = JSON.stringify([n, "scheduler"]);
+  if ((k in t ? t[k] : node.inputs.scheduler) !== "beta") return [];
+  return [BETA_A, BETA_B].map(b => ({ path: [n, b], label: `BasicScheduler · ${b}`, value: 0.6 }));
 }
 // under a model in Models: its values, the changed ones in bold, and the way back
 function tuneBox(p) {
