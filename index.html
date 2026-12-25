@@ -203,7 +203,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.21.2 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.25.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -277,7 +277,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.21.2";
+const VERSION = "2026.12.25.1";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -605,8 +605,8 @@ const CIVITAI_FAMS = {
           sampler: "Euler", steps: [4, 1, 12], cfg: [1, 1, 1], tip: "Write full sentences. No negative prompt." },
   "minimax-h3-image": { name: "MiniMax H3 Image", bases: b => b === "MiniMax H3 Image", takes: "MiniMax H3 Image models", min: 15e9, gpu: 48, disk: 80, build: 30,
           sampler: "Euler", schedule: "simple", steps: [6, 4, 30], cfg: [1, 1, 4], tip: "Best at 4 megapixels or more. Long, detailed prompts; write the exact words for signs and labels." },
-  anima: { name: "Anima", bases: b => b === "Anima", takes: "Anima models", min: 3e9, gpu: 24, disk: 40, build: 25,
-          sampler: "ER SDE", schedule: "simple", steps: [30, 4, 80], cfg: [4, 1, 10], tip: "Start the prompt with «masterpiece, best quality, score_7,» and use Danbooru tags or plain sentences." },
+  anima: { name: "Anima", bases: b => ["Anima", "Anima Turbo"].includes(b), takes: "Anima and Anima Turbo models", min: 3e9, gpu: 24, disk: 40, build: 25,
+          sampler: "ER SDE", schedule: "simple", steps: [30, 4, 80], cfg: [4, 1, 10], tip: "Start the prompt with «masterpiece, best quality, score_7,» and use Danbooru tags or plain sentences. Turbo models want 8 steps and CFG 1." },
   // video with sound from your picture; its workflow has no CFG (BasicGuider), and its shift stays as the pack has it.
   // sparse: a second pack with sparse attention (civitai-…-sparse.json) for models whose creator recommends it
   "minimax-h3": { name: "MiniMax H3", bases: b => b === "MiniMax H3", takes: "MiniMax H3 models", min: 15e9, gpu: 48, disk: 80, build: 30,
