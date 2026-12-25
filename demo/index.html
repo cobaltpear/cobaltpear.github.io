@@ -203,7 +203,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.25.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.26.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -342,7 +342,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.25.1";
+const VERSION = "2026.12.26.1";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -739,7 +739,7 @@ async function hfCheckpointInfo(c) {
 // A1111 sampler names (as Civitai shows them) → ComfyUI sampler and scheduler
 const SAMPLERS = { "Euler a": "euler_ancestral", "Euler A": "euler_ancestral", "ER SDE": "er_sde", "Euler": "euler", "DPM++ 2M": "dpmpp_2m", "DPM++ 2M SDE": "dpmpp_2m_sde", "DPM++ SDE": "dpmpp_sde", "DPM++ 2S a": "dpmpp_2s_ancestral",
                    "DPM++ 3M SDE": "dpmpp_3m_sde", "DPM2": "dpm_2", "DPM2 a": "dpm_2_ancestral", "Heun": "heun", "LMS": "lms", "DDIM": "ddim", "UniPC": "uni_pc", "LCM": "lcm" };
-const SCHEDULERS = { karras: "karras", exponential: "exponential", "sgm uniform": "sgm_uniform", simple: "simple", beta: "beta", normal: "normal" };
+const SCHEDULERS = { karras: "karras", exponential: "exponential", "sgm uniform": "sgm_uniform", simple: "simple", beta: "beta", normal: "normal", gits: "gits" };
 // a name ComfyUI doesn't have keeps the one the family's workflow already has (SDXL: Euler a, normal)
 function comfySampler(sampler, schedule, [s0, k0] = ["euler_ancestral", "normal"]) {
   const m = sampler.match(/^(.*?)(?: (Karras|Exponential))?$/);
@@ -1280,7 +1280,7 @@ function tuneFields(p) {
 // the pack with its changed values in it — as it is while Fine-tune is off
 function tuned(p) {
   const t = tuneOn() && tweaks[p.id];
-  if (!t || !Object.keys(t).length) return p;
+  if (!t || !Object.keys(t).length) return gits(p);
   const q = structuredClone(p), comfy = (p.engine || "comfyui") === "comfyui";
   for (const [k, v] of Object.entries(t)) {
     const path = JSON.parse(k);
@@ -1295,6 +1295,26 @@ function tuned(p) {
     delete node.inputs[BETA_A]; delete node.inputs[BETA_B];
     // ComfyUI's own beta scheduler (BetaSamplingScheduler) takes the two values; BasicScheduler's «beta» is it at 0.6 / 0.6
     if (scheduler === "beta" && denoise === 1) Object.assign(node, { class_type: "BetaSamplingScheduler", inputs: { model, steps, alpha, beta } });
+  }
+  return gits(q);
+}
+// «gits» (a creator's GITS, or typed into a scheduler box) isn't one of KSampler's or BasicScheduler's schedulers: ComfyUI has it as its own node,
+// GITSScheduler (coeff 1.2, its default). A BasicScheduler becomes one; a KSampler becomes SamplerCustom fed by KSamplerSelect + GITSScheduler.
+function gits(p) {
+  if ((p.engine || "comfyui") !== "comfyui" || !Object.values(p.workflow || {}).some(n => n.inputs?.scheduler === "gits")) return p;
+  const q = structuredClone(p), wf = q.workflow;
+  let id = Math.max(0, ...Object.keys(wf).map(Number).filter(Number.isFinite));
+  for (const [n, node] of Object.entries(wf)) {
+    const i = node.inputs || {};
+    if (i.scheduler !== "gits") continue;
+    if (node.class_type === "BasicScheduler") Object.assign(node, { class_type: "GITSScheduler", inputs: { coeff: 1.2, steps: i.steps, denoise: i.denoise ?? 1 } });
+    if (node.class_type !== "KSampler") continue;
+    const sel = String(++id), sig = String(++id);
+    wf[sel] = { class_type: "KSamplerSelect", inputs: { sampler_name: i.sampler_name } };
+    wf[sig] = { class_type: "GITSScheduler", inputs: { coeff: 1.2, steps: i.steps, denoise: i.denoise ?? 1 } };
+    Object.assign(node, { class_type: "SamplerCustom", inputs: { model: i.model, add_noise: true, noise_seed: i.seed, cfg: i.cfg, positive: i.positive, negative: i.negative,
+      sampler: [sel, 0], sigmas: [sig, 0], latent_image: i.latent_image } });
+    if (q.seed) q.seed = q.seed.map(([m, k]) => m === n && k === "seed" ? [m, "noise_seed"] : [m, k]);  // the picture's seed goes to its new name
   }
   return q;
 }
