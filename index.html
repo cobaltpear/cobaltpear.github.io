@@ -203,7 +203,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.26.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.26.2 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -277,7 +277,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.26.1";
+const VERSION = "2026.12.26.2";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -591,10 +591,12 @@ const CIVITAI_FAMS = {
           arch: "ZImagePipeline", min: 3e9, gpu: 24, disk: 40, build: 25, sampler: "Euler", schedule: "simple", steps: [8, 4, 60], cfg: [1, 1, 8] },
   sd15: { name: "SD 1.5", bases: b => ["SD 1.5", "SD 1.5 LCM", "SD 1.5 Hyper"].includes(b), takes: "SD 1.5 checkpoints",
           min: 1.5e9, gpu: 16, disk: 20, build: 10, sampler: "DPM++ 2M Karras", steps: [25, 1, 80], cfg: [7, 1, 20] },
-  krea2: { name: "Krea 2", bases: b => b === "Krea 2", takes: "Krea 2 models", min: 5e9, gpu: 24, disk: 40, build: 25,
-          sampler: "Euler", schedule: "simple", steps: [52, 4, 80], cfg: [3.5, 1, 10], tip: "Write full sentences. No negative prompt." },
-  // Turbo: always CFG 1 — a creator's example CFG 2 gave speckle noise on Animosity (2026-12-05 test)
-  "krea2-turbo": { name: "Krea 2 Turbo", bases: b => b === "Krea 2 Turbo", takes: "Krea 2 Turbo models", min: 5e9, gpu: 24, disk: 40, build: 25,
+  // Turbo models run on the same worker: always CFG 1 — a creator's example CFG 2 gave speckle noise on Animosity (2026-12-05 test)
+  krea2: { name: "Krea 2", bases: b => ["Krea 2", "Krea 2 Turbo"].includes(b), takes: "Krea 2 and Krea 2 Turbo models", min: 5e9, gpu: 24, disk: 40, build: 25,
+          sampler: "Euler", schedule: "simple", steps: [52, 4, 80], cfg: [3.5, 1, 10], tip: "Write full sentences. No negative prompt. Turbo models want 10 steps and CFG 1.",
+          turbo: b => b === "Krea 2 Turbo", turboSet: { steps: [10, 4, 30], cfg: [1, 1, 1] } },
+  // old: workers made before Krea 2 took Turbo models keep running; new links go to krea2
+  "krea2-turbo": { name: "Krea 2 Turbo", old: true, bases: () => false, takes: "Krea 2 Turbo models", min: 5e9, gpu: 24, disk: 40, build: 25,
           sampler: "Euler", schedule: "simple", steps: [10, 4, 30], cfg: [1, 1, 1], tip: "Write full sentences. No negative prompt." },
   moss: { name: "MOSS Image", bases: b => b === "MOSS Image", takes: "MOSS Image models", min: 5e9, gpu: 24, disk: 40, build: 25,
           sampler: "ER SDE", schedule: "simple", steps: [25, 4, 80], cfg: [2.5, 1, 8] },
@@ -635,8 +637,8 @@ async function civitaiInfo(link) {
   const v = await api("model-versions/" + (m ? m[1] : (await api("models/" + link.match(/\/models\/(\d+)/)[1])).modelVersions[0].id));
   const base = v.baseModel || "", type = v.model?.type;
   if (type !== "Checkpoint") throw new Error(`This is a ${type}, not a checkpoint`);
-  const fam = Object.keys(CIVITAI_FAMS).find(f => CIVITAI_FAMS[f].bases(base)), F = CIVITAI_FAMS[fam];
-  if (!fam) throw new Error(`This is a ${base} model — a Civitai link works for ${Object.values(CIVITAI_FAMS).map(f => f.name).join(", ")} models. For other models, paste the address of a worker repo made for them`);
+  const fam = Object.keys(CIVITAI_FAMS).find(f => CIVITAI_FAMS[f].bases(base)), F0 = CIVITAI_FAMS[fam], F = F0?.turbo?.(base) ? { ...F0, ...F0.turboSet } : F0;
+  if (!fam) throw new Error(`This is a ${base} model — a Civitai link works for ${Object.values(CIVITAI_FAMS).filter(f => !f.old).map(f => f.name).join(", ")} models. For other models, paste the address of a worker repo made for them`);
   const metas = (v.images || []).map(i => i.meta).filter(m => m?.steps);
   const most = k => { const n = {}; for (const m of metas) if (m[k] != null && m[k] !== "") n[m[k]] = (n[m[k]] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0]; };
   // a number from the example pictures when it is one this family can use, else the family's own
