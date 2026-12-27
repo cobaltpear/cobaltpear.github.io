@@ -53,7 +53,7 @@ pre { font: 13px/1.5 ui-monospace, monospace; background: var(--panel); border: 
 <header><b><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23F4EFE8%22/%3E%3Cg transform=%22translate%2836 30%29 scale%280.86%29%22%3E%3Cpath d=%22M256 120 C 296 120, 312 160, 314 205 C 316 250, 400 290, 400 360 C 400 430, 330 462, 256 462 C 182 462, 112 430, 112 360 C 112 290, 196 250, 198 205 C 200 160, 216 120, 256 120 Z%22 fill=%22%230047AB%22/%3E%3Cpath d=%22M256 122 C 258 100, 266 80, 280 66%22 fill=%22none%22 stroke=%22%230047AB%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M272 98 C 300 66, 346 60, 380 70 C 362 108, 320 118, 276 108 Z%22 fill=%22%230047AB%22/%3E%3C/g%3E%3C/svg%3E" alt="">Cobalt Pear</b><a href="./">Open the app</a></header>
 <main>
 <h1>Make a pack for your worker</h1>
-<p class="lead">A pack is one small file, <code>pack.json</code>, that tells Cobalt Pear how to call your RunPod Serverless worker. You need a working endpoint first — the pack only says what to send it. Fill in the boxes and the file is made below.</p>
+<p class="lead">A pack is one small file, <code>pack.json</code>, that tells Cobalt Pear how to call your RunPod Serverless worker. You need a working endpoint first. The pack only says what to send it. Fill in the boxes and the file is made below.</p>
 
 <div class="step form">
 <h2>1. What your worker takes</h2>
@@ -71,7 +71,7 @@ pre { font: 13px/1.5 ui-monospace, monospace; background: var(--panel); border: 
 <label class="f" for="note">Tips shown under the model (optional)</label><input id="note" autocomplete="off" placeholder="25 steps, CFG 6. Start with «masterpiece, best quality»">
 
 <h2 style="margin-top:18px">3. Where things go</h2>
-<p class="note">Found by itself where it could — change any that are wrong. Only Prompt is needed.</p>
+<p class="note">Filled in automatically where possible. Change any that are wrong. Only Prompt is needed.</p>
 <div class="fields" id="fields"></div>
 <div class="two" id="size-row">
 <div><label class="f" for="sizes">Sizes (width x height, first = default)</label><input id="sizes" autocomplete="off" placeholder="1216x832, 832x1216, 1024x1024"></div>
@@ -396,10 +396,10 @@ function load(text) {
   let data; tpl = null; rows = [];
   $("src-msg").hidden = true; $("rest").hidden = true;
   if (!text.trim()) return;
-  try { data = JSON.parse(text); } catch { return msg("src-msg", "This is not JSON — paste the whole file."); }
+  try { data = JSON.parse(text); } catch { return msg("src-msg", "This is not JSON. Paste the whole file."); }
   if (data?.input && typeof data.input === "object") data = data.input;  // a whole RunPod request
   if (data?.prompt && typeof data.prompt === "object" && !Array.isArray(data.prompt)) data = data.prompt;  // a ComfyUI request
-  if (!data || typeof data !== "object" || Array.isArray(data)) return msg("src-msg", "Paste a JSON object — { … }.");
+  if (!data || typeof data !== "object" || Array.isArray(data)) return msg("src-msg", "Paste a JSON object ({ … }).");
   const comfy = Object.values(data).some(n => n?.class_type);
   engine = comfy ? "comfyui" : "json"; tpl = data;
   if (comfy) {
