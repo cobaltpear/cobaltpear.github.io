@@ -102,7 +102,7 @@ const ENGINES = {
     valid: p => p.workflow && typeof p.workflow === "object",
     input(p, v) {
       const wf = structuredClone(p.workflow), images = [], loras = v.loras || [];
-      v = withLoraWords(v, [...loras, ...v.baked || []]);
+      v = withEmbeddings(withLoraWords(v, [...loras, ...v.baked || []]), v.embs, !!p.negative?.length);
       for (const k of SLOTS) if (v[k] != null) for (const [n, name] of p[k] || []) if (wf[n]) {
         if (k !== "image") { wf[n].inputs[name] = v[k]; continue; }
         // the worker takes pictures as input.images; LoadImage keeps the template's file name and reads it from there
@@ -111,6 +111,8 @@ const ENGINES = {
         images.push({ name: file, image: v[k] });
       }
       const out = images.length ? { workflow: wf, images } : { workflow: wf };
+      if (v.vae) useVae(wf, out.remote_vae = { name: loraFile(v.vae), url: v.vae.url, sha256: v.vae.sha256 });  // into models/vae
+      if (v.embs?.length) out.remote_embeddings = v.embs.map(l => ({ name: loraFile(l), url: l.url, sha256: l.sha256 }));  // into models/embeddings
       if (loras.length) {
         addLoras(wf, loras);
         out.remote_loras = loras.map(l => ({ name: loraFile(l), url: l.url, sha256: l.sha256 }));  // the worker downloads each once and keeps it
@@ -160,6 +162,29 @@ function withLoraWords(v, loras) {
   return words.length ? { ...v, prompt: `${words.join(", ")}, ${v.prompt}` } : v;
 }
 const takesLoras = p => p.engine === "comfyui" || !!p.remote_loras;
+// A VAE by link (a Civitai version whose VAE file is «required», or one added with + LoRA): the workflow's VAELoader reads it,
+// or with a checkpoint's own VAE a VAELoader is added and whatever read the checkpoint's VAE reads it instead
+const isVae = l => l.kind === "vae";
+function useVae(wf, f) {
+  const loader = Object.keys(wf).find(k => wf[k].class_type === "VAELoader");
+  if (loader) { wf[loader].inputs.vae_name = f.name; return; }
+  const ck = Object.keys(wf).find(k => /^CheckpointLoader/.test(wf[k].class_type));
+  if (!ck) return;
+  wf.vae_remote = { class_type: "VAELoader", inputs: { vae_name: f.name } };
+  for (const n of Object.values(wf)) for (const [k, x] of Object.entries(n.inputs || {})) if (Array.isArray(x) && x[0] === ck && x[1] === 2) n.inputs[k] = ["vae_remote", 0];
+}
+// Textual Inversion (embedding) by link — a word the text encoder learns: «embedding:<file>» goes in the prompt,
+// or in the negative prompt for a negative embedding. Only CLIP text encoders read them: the SDXL family.
+const EMBEDDING_FAMS = ["sdxl", "pony", "illustrious", "noobai"];
+const FACE_FAMS = EMBEDDING_FAMS;  // Face fix (FACE_FIX=on) is in the same four workers
+const isEmbedding = l => l.kind === "embedding";
+function withEmbeddings(v, embs, hasNegative) {
+  if (!embs?.length) return v;
+  const word = l => { const w = `embedding:${loraFile(l).replace(/\.safetensors$/, "")}`; return (l.strength ?? 1) === 1 ? w : `(${w}:${l.strength})`; };
+  const neg = embs.filter(l => l.negative && hasNegative).map(word), pos = embs.filter(l => !(l.negative && hasNegative)).map(word);
+  return { ...v, ...(pos.length && v.prompt != null && { prompt: `${pos.join(", ")}, ${v.prompt}` }),
+           ...(neg.length && { negative: [v.negative, ...neg].filter(Boolean).join(", ") }) };
+}
 // LoRAs built into the worker (its LORAS line) are picked by link for each picture: the worker uses only these ([] = none)
 const bakedPick = ls => ls.map(l => ({ link: l.link, strength: l.strength ?? 1 }));
 const loraFile = l => `remote_${l.sha256.slice(0, 24)}.safetensors`;
@@ -197,7 +222,19 @@ async function loraInfo(link, hfToken) {
     const api = path => fetch("https://civitai.com/api/v1/" + path).then(r => { if (!r.ok) throw new Error(`Civitai answered ${r.status} for this link`); return r.json(); });
     const m = link.match(/modelVersionId=(\d+)/);
     const v = await api("model-versions/" + (m ? m[1] : (await api("models/" + link.match(/\/models\/(\d+)/)[1])).modelVersions[0].id));
-    if (!/^(LORA|LoCon|DoRA)$/i.test(v.model?.type || "")) throw new Error(`This is a ${v.model?.type || "file"}, not a LoRA`);
+    const emb = /^TextualInversion$/i.test(v.model?.type || ""), vae = /^VAE$/i.test(v.model?.type || "");
+    if (!emb && !vae && !/^(LORA|LoCon|DoRA)$/i.test(v.model?.type || "")) throw new Error(`This is a ${v.model?.type || "file"}, not a LoRA, an embedding or a VAE`);
+    if (vae) {
+      const f = v.files.find(f => f.primary && /\.safetensors$/i.test(f.name)) || v.files.find(f => /\.safetensors$/i.test(f.name));
+      if (!f?.hashes?.SHA256) throw new Error("This VAE has no .safetensors file");
+      return { link, kind: "vae", label: `${v.model.name}${v.name ? ` ${v.name}` : ""}`, url: f.downloadUrl, sha256: f.hashes.SHA256.toLowerCase(), size: (f.sizeKB || 0) * 1024, base: v.baseModel || "", words: [] };
+    }
+    if (emb) {
+      const f = v.files.find(f => f.primary && /\.safetensors$/i.test(f.name)) || v.files.find(f => /\.safetensors$/i.test(f.name));
+      if (!f?.hashes?.SHA256) throw new Error("This embedding has no .safetensors file");
+      return { link, kind: "embedding", label: `${v.model.name}${v.name ? ` ${v.name}` : ""}`, url: f.downloadUrl, sha256: f.hashes.SHA256.toLowerCase(), size: (f.sizeKB || 0) * 1024,
+               base: v.baseModel || "", words: [], negative: /negative|\bneg\b|\bbad|easyneg/i.test(`${v.model.name} ${v.name} ${f.name}`) };
+    }
     const f = v.files.find(f => f.primary && /\.safetensors$/i.test(f.name)) || v.files.find(f => /\.safetensors$/i.test(f.name));
     if (!f?.hashes?.SHA256) throw new Error("This LoRA has no .safetensors file");
     return { link, label: `${v.model.name}${v.name ? ` ${v.name}` : ""}`, url: f.downloadUrl, sha256: f.hashes.SHA256.toLowerCase(), size: (f.sizeKB || 0) * 1024, base: v.baseModel || "", words: (v.trainedWords || []).map(w => w.replace(/^[\s,]+|[\s,]+$/g, "")).filter(Boolean).slice(0, 3) };
