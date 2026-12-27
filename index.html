@@ -155,11 +155,16 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 .sheet .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
 .sheet .tabs button { flex: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
 .sheet .tabs button.on { color: var(--text); border-color: var(--text); }
-.sheet .tabs button.own { margin-left: auto; border-style: dashed; }  /* your own worker — not a kind of model, so it stands apart */
+.sheet .tabs.sub button { font-size: 13px; padding: 2px 9px; }  /* the kinds in RunPod's list, under the RunPod tab */
 .sheet .pack .pick { margin-top: 6px; font-size: 14px; }
 .sheet .pack .pick .hint-copy { font-size: 12px; color: var(--muted); }
 .sheet .pack .pick code { font: 600 14px ui-monospace, monospace; color: var(--accent); }
 .sheet .pack.cat b { color: var(--muted); }
+.sheet #popular .pack .top b { display: block; color: var(--text); white-space: normal; }  /* a popular Civitai model: name, then family and creator */
+.sheet #popular .by { color: var(--muted); font-size: 12px; }
+.sheet #popular .by a { color: inherit; }
+.sheet #popular .top > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sheet #popular .top > button { flex-shrink: 0; }
 .sheet .card > b { font-size: 17px; }
 .sheet .saved { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
 .sheet .saved b { color: var(--text); font-weight: 600; }
@@ -203,13 +208,13 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. Keys and tokens are left out — paste them again. Pictures are not in it — download the ones you keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.27.2 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback</a> — screenshots welcome, just paste them in</div>
+  <div class="hint">Cobalt Pear 2026.12.27.3 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> — screenshots welcome, just paste them in</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
-  <div class="saved"><b>Cobalt Pear is free to use</b> — everything but more than one worker of your own.</div>
+  <div class="saved"><b>Cobalt Pear is free to use</b> — everything but more than one model from the Civitai tab.</div>
   <ul class="hint">
-    <li><b>Plus</b> — <s>$29</s> <b>$19</b> launch price until December 31, 2026: add as many workers of your own as you like until the month in its name (Plus 2027.12 = through December 2027). The ones you made keep working after it; renewing costs less. <a href="https://cobaltpear.github.io/docs/plus/" target="_blank" rel="noopener">What Plus adds ↗</a> · <a href="https://cobaltpear.gumroad.com/l/plus/LAUNCH" target="_blank" rel="noopener">Get Plus ↗</a></li>
+    <li><b>Plus</b> — <s>$29</s> <b>$19</b> launch price until December 31, 2026: add as many models from the Civitai tab as you like (popular ones, links or worker repos) until the month in its name (Plus 2027.12 = through December 2027). The ones you made keep working after it; renewing costs less. <a href="https://cobaltpear.github.io/docs/plus/" target="_blank" rel="noopener">What Plus adds ↗</a> · <a href="https://cobaltpear.gumroad.com/l/plus/LAUNCH" target="_blank" rel="noopener">Get Plus ↗</a></li>
   </ul>
   <div class="hint">You pay RunPod for the GPU, by the second, only while a worker is making pictures. A worker turns itself off when idle and then costs nothing. <a href="https://cobaltpear.github.io/docs/cost-and-speed/" target="_blank" rel="noopener">Cost and speed ↗</a></div>
 </div></div>
@@ -234,12 +239,13 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <div id="hand">
   <div class="add" id="gh-row" hidden><input id="gh-name" autocomplete="off" spellcheck="false" placeholder="Your GitHub name — for the links to your copy below"></div>
   <div id="pack-how"></div></div>
-  <div id="catalog-box"><label>Add a model</label><div class="tabs" id="kinds"></div><div id="catalog"></div>
+  <div id="catalog-box"><label>Add a model</label><div class="tabs" id="kinds"></div><div class="tabs sub" id="subkinds"></div><div id="catalog"></div>
   <div class="hint" id="catalog-hint">Add one, do the RunPod steps shown above, then paste the endpoint ID.</div>
-  <div id="custom">
-  <label for="pack-url">Your own worker</label>
+  <div id="popular-box" hidden><label>Popular on Civitai · <a href="popular.html" target="_blank" rel="noopener">See all, with LoRAs ↗</a></label><div id="popular"><div class="pack" data-name="anima anima circlestone_labs"><div class="top"><div><b title="Anima — turbo-v1.2b">Anima</b><div class="by">Anima · by <a href="https://civitai.com/user/circlestone_labs" target="_blank" rel="noopener">circlestone_labs ↗</a> · <a href="https://civitai.com/models/2458426?modelVersionId=3499121" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2458426?modelVersionId=3499121">Add</button></div></div><div class="pack" data-name="miaomiao harem anima miaoka"><div class="top"><div><b title="MiaoMiao Harem — Anime Coloring 2.0">MiaoMiao Harem</b><div class="by">Anima · by <a href="https://civitai.com/user/MIAOKA" target="_blank" rel="noopener">MIAOKA ↗</a> · <a href="https://civitai.com/models/934764?modelVersionId=3533928" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/934764?modelVersionId=3533928">Add</button></div></div><div class="pack" data-name="muse by stable yogi krea2 krea 2 stable_yogi"><div class="top"><div><b title="Muse By Stable Yogi Krea2 — V4.5 BF16 + INT8">Muse By Stable Yogi Krea2</b><div class="by">Krea 2 · by <a href="https://civitai.com/user/Stable_Yogi" target="_blank" rel="noopener">Stable_Yogi ↗</a> · <a href="https://civitai.com/models/2741166?modelVersionId=3520091" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2741166?modelVersionId=3520091">Add</button></div></div><div class="pack" data-name="⛩️💀 dasiwa minimax h3 💀⛩️ minimax h3 darksidewalker"><div class="top"><div><b title="⛩️💀 DaSiWa MiniMax H3 💀⛩️ — DaSiWa GXS3 v6">⛩️💀 DaSiWa MiniMax H3 💀⛩️</b><div class="by">MiniMax H3 · by <a href="https://civitai.com/user/Darksidewalker" target="_blank" rel="noopener">Darksidewalker ↗</a> · <a href="https://civitai.com/models/2877206?modelVersionId=3530508" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2877206?modelVersionId=3530508">Add</button></div></div><div class="pack" data-name="nova anime am anima crody"><div class="top"><div><b title="Nova Anime AM — v8.0:2B">Nova Anime AM</b><div class="by">Anima · by <a href="https://civitai.com/user/Crody" target="_blank" rel="noopener">Crody ↗</a> · <a href="https://civitai.com/models/2604424?modelVersionId=3496582" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2604424?modelVersionId=3496582">Add</button></div></div><div class="pack" data-name="pie - models 🥧 illustrious mommymia"><div class="top"><div><b title="Pie - Models 🥧 — Blueberry v2">Pie - Models 🥧</b><div class="by">Illustrious · by <a href="https://civitai.com/user/mommymia" target="_blank" rel="noopener">mommymia ↗</a> · <a href="https://civitai.com/models/1593793?modelVersionId=3494941" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/1593793?modelVersionId=3494941">Add</button></div></div><div class="pack" data-name="realism by stable yogi krea2 krea 2 stable_yogi"><div class="top"><div><b title="Realism by Stable Yogi Krea2 — V3.5 INT8 Extended">Realism by Stable Yogi Krea2</b><div class="by">Krea 2 · by <a href="https://civitai.com/user/Stable_Yogi" target="_blank" rel="noopener">Stable_Yogi ↗</a> · <a href="https://civitai.com/models/2786499?modelVersionId=3498735" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2786499?modelVersionId=3498735">Add</button></div></div><div class="pack" data-name="dirty-moss moss image sateluco"><div class="top"><div><b title="Dirty-Moss — Dirty-MossV3">Dirty-Moss</b><div class="by">MOSS Image · by <a href="https://civitai.com/user/Sateluco" target="_blank" rel="noopener">Sateluco ↗</a> · <a href="https://civitai.com/models/3015644?modelVersionId=3511181" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/3015644?modelVersionId=3511181">Add</button></div></div><div class="pack" data-name="[bss] - desirex - [krea2] krea 2 llikswonskcalb"><div class="top"><div><b title="[BSS] - DesireX - [Krea2] — X6_Amateur">[BSS] - DesireX - [Krea2]</b><div class="by">Krea 2 · by <a href="https://civitai.com/user/llikswonskcalb" target="_blank" rel="noopener">llikswonskcalb ↗</a> · <a href="https://civitai.com/models/2945475?modelVersionId=3528559" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2945475?modelVersionId=3528559">Add</button></div></div><div class="pack" data-name="reed_xxx_illustrious_sdxl illustrious reedvaughn"><div class="top"><div><b title="REED_XXX_illustrious_SDXL — v17.0">REED_XXX_illustrious_SDXL</b><div class="by">Illustrious · by <a href="https://civitai.com/user/ReedVaughn" target="_blank" rel="noopener">ReedVaughn ↗</a> · <a href="https://civitai.com/models/1717562?modelVersionId=3499880" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/1717562?modelVersionId=3499880">Add</button></div></div><div class="pack" data-name="singularity-v2-x-10eros-max minimax h3 0l1v1ar0551"><div class="top"><div><b title="Singularity-V2-x-10Eros-Max — Singularity3x10ErosMaxRAW">Singularity-V2-x-10Eros-Max</b><div class="by">MiniMax H3 · by <a href="https://civitai.com/user/0l1v1aR0551" target="_blank" rel="noopener">0l1v1aR0551 ↗</a> · <a href="https://civitai.com/models/3019421?modelVersionId=3525250" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/3019421?modelVersionId=3525250">Add</button></div></div><div class="pack" data-name="realism by stable yogi moss moss image stable_yogi"><div class="top"><div><b title="Realism By Stable Yogi Moss — v2.5 INT8 Extended">Realism By Stable Yogi Moss</b><div class="by">MOSS Image · by <a href="https://civitai.com/user/Stable_Yogi" target="_blank" rel="noopener">Stable_Yogi ↗</a> · <a href="https://civitai.com/models/3014108?modelVersionId=3505866" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/3014108?modelVersionId=3505866">Add</button></div></div><div class="pack" data-name="moody moss mix (free download 免费下载) moss image catlover1937"><div class="top"><div><b title="Moody Moss Mix (Free download 免费下载) — V7.2 25STEPS CFG3">Moody Moss Mix (Free download 免费下载)</b><div class="by">MOSS Image · by <a href="https://civitai.com/user/catlover1937" target="_blank" rel="noopener">catlover1937 ↗</a> · <a href="https://civitai.com/models/3007871?modelVersionId=3512901" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/3007871?modelVersionId=3512901">Add</button></div></div><div class="pack" data-name="rdbt | anima anima reakaakasky"><div class="top"><div><b title="RDBT | Anima — v3.0 sma turbo v1.2b">RDBT | Anima</b><div class="by">Anima · by <a href="https://civitai.com/user/reakaakasky" target="_blank" rel="noopener">reakaakasky ↗</a> · <a href="https://civitai.com/models/2356447?modelVersionId=3506118" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/2356447?modelVersionId=3506118">Add</button></div></div><div class="pack" data-name="ultra realistic by stable yogi krea2 krea 2 stable_yogi"><div class="top"><div><b title="Ultra Realistic By Stable Yogi Krea2 — V1.5 INT8">Ultra Realistic By Stable Yogi Krea2</b><div class="by">Krea 2 · by <a href="https://civitai.com/user/Stable_Yogi" target="_blank" rel="noopener">Stable_Yogi ↗</a> · <a href="https://civitai.com/models/3031081?modelVersionId=3479325" target="_blank" rel="noopener">Civitai ↗</a></div></div><button class="pill" type="button" data-civ="https://civitai.com/models/3031081?modelVersionId=3479325">Add</button></div></div></div><div class="hint">Most downloaded this month. One didn't work? <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions/1" target="_blank" rel="noopener">Tell us ↗</a></div></div>
+  <div id="custom" hidden>
+  <label for="pack-url">Or paste a link</label>
   <div class="add"><input id="pack-url" autocomplete="off" placeholder="Civitai or Hugging Face model link, or a worker repo URL"><button id="pack-add" class="pill" type="button">Add</button></div>
-  <div class="hint">A model link from the address bar on its Civitai or Hugging Face page, or a worker repo — <a href="https://cobaltpear.github.io/docs/models/#your-own-worker" target="_blank" rel="noopener">which models, how ↗</a> · <a href="https://github.com/cobaltpear#repositories" target="_blank" rel="noopener">our workers ↗</a> · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions/1" target="_blank" rel="noopener">want one we don't have? ask for it ↗</a></div>
+  <div class="hint">A model link from the address bar on its Civitai or Hugging Face page, or a worker repo — <a href="https://cobaltpear.github.io/docs/models/#civitai" target="_blank" rel="noopener">which models, how ↗</a> · <a href="https://github.com/cobaltpear#repositories" target="_blank" rel="noopener">our workers ↗</a> · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions/1" target="_blank" rel="noopener">want one we don't have? ask for it ↗</a></div>
   <div class="add file-add"><span class="hint">or</span><label class="pill">Choose a pack or ComfyUI workflow (.json)…<input id="pack-file" type="file" accept=".json,application/json" multiple hidden></label></div>
   </div></div>
 </form></div>
@@ -277,7 +283,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.27.2";
+const VERSION = "2026.12.27.3";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -765,7 +771,7 @@ const freshPacks = new Set();  // packs changed by the last update check
 // a list model under its own tab, your own worker by what its pack does (packKind)
 const kindOf = p => catalogOf(p)?.kind || packKind(p);
 // what an added model is, as on its list row: its kind, NSFW, Gated — or Own worker (not on the list)
-const packTags = p => { const c = catalogOf(p); return [kindOf(p), catalog.length && !c && "Own worker", (c?.nsfw || p.nsfw) && "NSFW", c?.gated && "Gated"].filter(Boolean).map(t => `<span class="gated">${esc(t)}</span>`).join(""); };
+const packTags = p => { const c = catalogOf(p); return [kindOf(p), catalog.length && !c && "Civitai", (c?.nsfw || p.nsfw) && "NSFW", c?.gated && "Gated"].filter(Boolean).map(t => `<span class="gated">${esc(t)}</span>`).join(""); };
 function renderPacks() {
   nameCopies();
   // one line per model so a long list stays easy to scan; the note shows on hover
@@ -822,7 +828,7 @@ function loraRow(p) {
     + `<button type="button" class="pill" data-lora-pick="link" data-id="${esc(p.id)}" aria-pressed="${loraMode[p.id] === "link"}">${tr("lora.link")}</button><span>${tr("lora.link.hint")}</span>`
     + `<span></span><span><button type="button" class="pill" data-lora-cancel>${tr("cancel")}</button></span></div>`;
   return `<div class="loras">${loraMode[p.id] ? `<span class="lora-way" title="How the LoRAs reach the worker">LoRAs:${[["built", "Built in", "Built into the worker: no wait at each picture; changing them means building again"], ["link", "By link", "Downloaded with the picture: nothing to build; the first picture waits"]].map(([m, t, tip]) =>
-    `<button type="button" data-lora-pick="${m}" data-id="${esc(p.id)}" aria-pressed="${loraMode[p.id] === m}" title="${tip}">${t}</button>`).join("")}</span>` : ""}${ls.map((l, i) => `<span class="lora" title="${esc([l.base, l.words?.length && `Trigger words, added to the prompt: ${l.words.join(", ")}`].filter(Boolean).join(" · "))}"><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.label)}</a>`
+    `<button type="button" data-lora-pick="${m}" data-id="${esc(p.id)}" aria-pressed="${loraMode[p.id] === m}" title="${tip}">${t}</button>`).join("")}</span>` : ""}${ls.map((l, i) => `<span class="lora" title="${esc([l.base, l.words?.length && `Trigger words, added to the prompt: ${l.words.join(", ")}`].filter(Boolean).join(" · "))}"><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`
     + `<input type="number" step="0.05" min="-2" max="2" value="${esc(l.strength)}" data-lora-w="${esc(p.id)}" data-i="${i}" title="Strength"><button type="button" data-lora-del="${esc(p.id)}" data-i="${i}" title="Remove this LoRA">×</button></span>`).join("")}`
     + (loraOpen === p.id ? `<input data-lora-add="${esc(p.id)}" autocomplete="off" spellcheck="false" placeholder="Civitai or Hugging Face link of a LoRA for ${esc(p.label)}"><button type="button" class="pill" data-lora-cancel title="Close without adding">Cancel</button>` : "")
     + `<span class="hint" data-lora-state="${esc(p.id)}"></span></div>`;
@@ -935,20 +941,25 @@ const isOwn = p => !!p.civitai || !p.src?.startsWith(CATALOG_DIR) && !p.src?.sta
 const ownWorkers = () => packs.filter(isOwn).length;
 // The catalog — models that start on RunPod without GitHub. Add one, follow the line under it, paste the endpoint ID.
 // Steps shared by many models live once in the catalog («setups»); a pack names them as "@<key>". A pack of your own can still carry its own text.
-let catalog = [], setups = {};
+let catalog = [], setups = {}, catalogReady = false;  // ready = the list is final (Hugging Face's, or the fixed one when it is out of reach) — rows are drawn once, not redrawn
 const CUSTOM = "custom";
-let kind = "", shown = "";  // the tab picked last, and the one shown (the first, until the picked one exists); a search looks in every tab
-try { kind = localStorage.getItem("catalog-kind") || ""; } catch {}
+let kind = "", shown = "", rpKind = "";  // the tab picked last, the one shown (the first, until the picked one exists), the RunPod kind picked last; a search looks in every tab
+try { kind = localStorage.getItem("catalog-kind") || ""; rpKind = localStorage.getItem("catalog-rp-kind") || ""; } catch {}
 const setupOf = p => !p.setup ? null : p.setup.startsWith("@") ? setups[p.setup.slice(1)] || null : { url: p.setup_url || "", steps: p.setup };
 function renderCatalog() {
   // an added model stays — adding it again makes a second copy, for another endpoint (RunPod and Modal side by side)
   const rest = catalog, added = c => packs.some(p => p.src === c.url || p.id === "hf-" + c.id);
-  // your own worker is the last tab, always there — past the free one, adding asks to use it instead (addPack)
+  // your own worker is the last tab («Civitai» — what most people add there · 2026-12-27 재헌), always there — past the free one, adding asks to use it instead (addPack)
   const kinds = [...new Set(rest.map(c => c.kind || "")), CUSTOM];
   $("catalog-box").hidden = !kinds.length;
-  shown = kinds.includes(kind) ? kind : kinds[0] ?? "";
-  $("kinds").hidden = kinds.length < 2;
-  $("kinds").innerHTML = kinds.map(k => `<button type="button" data-kind="${esc(k)}"${k === CUSTOM ? ' class="own"' : ""}>${esc(k === CUSTOM ? "＋ Your own worker" : k || "Other")}</button>`).join("");
+  // until the list is final, keep the tab picked last (nothing yet for a RunPod one) — not a first guess that then switches (CLAUDE.md 🖥)
+  shown = kinds.includes(kind) ? kind : catalogReady ? kinds[0] ?? "" : kind;
+  // two tabs by where the model comes from — RunPod's own list (its kinds in a small row under it) and Civitai (2026-12-27 재헌)
+  const rp = kinds.filter(k => k !== CUSTOM);
+  if (!rp.includes(rpKind)) rpKind = rp.includes(shown) ? shown : rp[0] ?? "";
+  $("kinds").hidden = catalogReady && !rp.length;
+  $("kinds").innerHTML = `<button type="button" data-src="runpod" data-kind="${esc(rpKind)}">RunPod</button><button type="button" data-kind="${CUSTOM}">Civitai</button>`;
+  $("subkinds").innerHTML = rp.map(k => `<button type="button" data-kind="${esc(k)}">${esc(k || "Other")}</button>`).join("");
   $("catalog").innerHTML = kinds.map(k => rest.filter(c => (c.kind || "") === k).map(c =>
     `<div class="pack cat" data-kind="${esc(k)}" data-name="${esc(c.label.toLowerCase())}"><div class="top"><b title="${esc(c.note || "")}">${esc(c.label)}</b>${c.nsfw ? `<span class="gated">NSFW</span>` : ""}${c.gated ? `<span class="gated">Gated</span>` : ""}
     <button class="pill" type="button" data-cat="${esc(c.url)}"${added(c) ? ` title="Add it once more, for another endpoint"` : ""}>${added(c) ? "Add another" : "Add"}</button></div></div>`).join("")).join("");
@@ -998,12 +1009,12 @@ function plainPack(c) {
     ...(fromImage ? { image: [[video ? "input_reference_b64" : "image_b64"]] } : { size: [["size"]], size_step: 16,
       sizes: video ? [[832, 480, "7:4"], [480, 832, "4:7"]] : [[1024, 1024, "1:1"], [1216, 832, "3:2"], [832, 1216, "2:3"]] }) };
 }
+// the fixed list, then Hugging Face's — drawn once, when the final one is known (the fixed one only if Hugging Face is out of reach)
 fetch(CATALOG_URL, { cache: "no-cache" }).then(r => r.json()).then(async j => {
   setups = j.setups || {};
-  catalog = (j.models || []).map(m => ({ ...m, url: new URL(m.pack, CATALOG_URL).href }));
-  renderPacks(); fillChips();
-  try { catalog = await liveCatalog(catalog); renderPacks(); fillChips(); } catch {}  // Hugging Face out of reach — the fixed list stays
-}).catch(() => {});
+  const known = (j.models || []).map(m => ({ ...m, url: new URL(m.pack, CATALOG_URL).href }));
+  try { catalog = await liveCatalog(known); } catch { catalog = known; }
+}).catch(() => {}).finally(() => { catalogReady = true; renderPacks(); fillChips(); });
 $("catalog").addEventListener("click", async e => {
   const url = e.target.dataset.cat;
   if (!url) return;
@@ -1013,17 +1024,28 @@ $("catalog").addEventListener("click", async e => {
 function findPacks() {
   const q = $("pack-find").value.trim().toLowerCase();
   document.querySelectorAll("#pack-list .pack, #catalog .pack").forEach(d => { d.hidden = q ? !d.dataset.name.includes(q) : d.dataset.kind != null && d.dataset.kind !== shown; });
-  document.querySelectorAll("#kinds button").forEach(b => b.classList.toggle("on", !q && b.dataset.kind === shown));
+  const rpTab = document.querySelector('#kinds [data-src="runpod"]');
+  if (rpTab) rpTab.dataset.kind = rpKind;
+  document.querySelectorAll("#kinds button").forEach(b => b.classList.toggle("on", !q && (b === rpTab ? shown !== CUSTOM : b.dataset.kind === shown)));
+  $("subkinds").hidden = !!q || shown === CUSTOM || $("subkinds").children.length < 2;
+  document.querySelectorAll("#subkinds button").forEach(b => b.classList.toggle("on", b.dataset.kind === shown));
   $("custom").hidden = !!q || shown !== CUSTOM;
+  // «Popular on Civitai» shows under the Civitai tab, and in a search wherever a row matches (2026-12-27 재헌 «Find a model 이 RunPod 것만»)
+  const pop = [...document.querySelectorAll("#popular .pack")];
+  pop.forEach(d => { d.hidden = !!q && !d.dataset.name.includes(q); });
+  $("popular-box").hidden = !pop.length || (q ? pop.every(d => d.hidden) : shown !== CUSTOM);
   $("catalog-hint").hidden = !q && shown === CUSTOM;
 }
-$("kinds").addEventListener("click", e => {
+const pickKind = e => {
   const b = e.target.closest("button");
   if (!b) return;
   kind = shown = b.dataset.kind; $("pack-find").value = "";
-  try { localStorage.setItem("catalog-kind", kind); } catch {}
+  if (kind !== CUSTOM) rpKind = kind;
+  try { localStorage.setItem("catalog-kind", kind); localStorage.setItem("catalog-rp-kind", rpKind); } catch {}
   findPacks();
-});
+};
+$("kinds").addEventListener("click", pickKind);
+$("subkinds").addEventListener("click", pickKind);
 $("pack-find").addEventListener("input", findPacks);
 // packs added by repo URL remember it: on load their newest pack.json is fetched and a changed one replaces the old by itself
 // (marked «Updated» in Models). Endpoint IDs stay, so there is nothing to ask.
@@ -1114,6 +1136,13 @@ $("pack-add").addEventListener("click", async () => {
     }
     if (added !== false) $("pack-url").value = "";  // No to swapping your own worker keeps the link to try again
   } catch (err) { alert(err.message); }
+});
+// «Popular on Civitai» rows (build.py writes them from popular.json) — the same as pasting that model's link
+$("popular-box").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-civ]");
+  if (!b) return;
+  b.disabled = true;
+  try { await civitaiAdd(await civitaiInfo(b.dataset.civ)); } catch (err) { alert(err.message); } finally { b.disabled = false; }
 });
 $("pack-file").addEventListener("change", async e => {
   for (const f of e.target.files) { try { addPack(JSON.parse(await f.text()), f.name); } catch (err) { alert(`${f.name}: ${err.message}`); } }
@@ -1228,7 +1257,7 @@ $("backup-load").addEventListener("change", async e => {
     if (own.length > room) {
       const left = new Set(own.slice(room).map(p => p.id));
       b.data[PACKS_KEY] = JSON.stringify(JSON.parse(b.data[PACKS_KEY]).filter(p => !left.has(p.id)));
-      alert(`${left.size} of your own workers stay out — this browser can add ${room}. Plus lets you add any number.`);
+      alert(`${left.size} models from the Civitai tab stay out — this browser can add ${room}. Plus lets you add any number.`);
     }
   } catch {}
   try { for (const [k, v] of Object.entries(b.data)) if (!secret(k) && typeof v === "string") localStorage.setItem(NS + k, v); } catch { $("backup-state").textContent = "This browser would not save it."; return; }
@@ -2046,7 +2075,7 @@ function features(app) {
 }
 const plugins = store.get("plugins", []), running = [];
 function showPlugins() {
-  $("plugin-list").innerHTML = running.map(x => `<div class="add"><span>✓ ${esc(x.name)} · ${x.id === "plus" ? (plusEnded ? `ended ${esc(plusMonth)} — your workers keep working · <a href="https://cobaltpear.gumroad.com/l/plus" target="_blank" rel="noopener">Renew ↗</a>` : `add workers until ${esc(plusMonth)}`) : esc(x.version)}</span>${BUNDLED.includes(x) ? "" : `<button class="pill" type="button" data-plugin-del="${esc(x.id)}">Remove</button>`}</div>`).join("");
+  $("plugin-list").innerHTML = running.map(x => `<div class="add"><span>✓ ${esc(x.name)} · ${x.id === "plus" ? (plusEnded ? `ended ${esc(plusMonth)} — your models keep working · <a href="https://cobaltpear.gumroad.com/l/plus" target="_blank" rel="noopener">Renew ↗</a>` : `add Civitai models until ${esc(plusMonth)}`) : esc(x.version)}</span>${BUNDLED.includes(x) ? "" : `<button class="pill" type="button" data-plugin-del="${esc(x.id)}">Remove</button>`}</div>`).join("");
 }
 async function startPlugins() {
   features(pluginApp);
@@ -2097,6 +2126,13 @@ async function checkUpdate() {
   } catch {}
 }
 if (new URL(location.href).searchParams.get("v") === VERSION) history.replaceState(null, "", location.pathname + location.hash);  // the new copy came — tidy the address
+// from the popular page (popular.html): ?add=<civitai.com model link> = the same as its Add button here — then Models, with its steps
+{ const add = new URL(location.href).searchParams.get("add");
+  if (add) {
+    history.replaceState(null, "", location.pathname + "#models");
+    if (/^https:\/\/civitai\.com\/models\/\d+/.test(add)) (async () => { try { await civitaiAdd(await civitaiInfo(add)); } catch (err) { alert(err.message); } showView(); })();
+    else showView();
+  } }
 checkUpdate();
 findPackUpdates();
 

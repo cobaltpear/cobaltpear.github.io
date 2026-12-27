@@ -288,15 +288,6 @@
       "setup_pick": "Lykon/dreamshaper-xl-v2-turbo"
     },
     {
-      "id": "hidream-i1-fast",
-      "label": "HiDream I1 Fast",
-      "kind": "Text To Image",
-      "note": "Distilled fast version of HiDream I1, strong at prompt following. Needs an 80 GB GPU.",
-      "pack": "hidream-i1-fast.json",
-      "gpu": 80,
-      "setup_pick": "HiDream-ai/HiDream-I1-Fast"
-    },
-    {
       "id": "dreamshaper-xl-lightning",
       "label": "DreamShaper XL Lightning",
       "kind": "Text To Image",
@@ -914,15 +905,6 @@
       "pack": "flux-2-klein-9b-modelslab.json",
       "gpu": 48,
       "setup_pick": "ModelsLab/FLUX.2-klein-9B"
-    },
-    {
-      "id": "flux-2-klein-9b-blitz-comfyui-guangyuansd",
-      "label": "FLUX.2-klein-9B-Blitz-ComfyUI (GuangyuanSD)",
-      "kind": "Image To Image",
-      "note": "Makes or edits a picture from a sentence, quickly. Needs a 48 GB GPU. Based on FLUX.2 klein 9B.",
-      "pack": "flux-2-klein-9b-blitz-comfyui-guangyuansd.json",
-      "gpu": 48,
-      "setup_pick": "GuangyuanSD/FLUX.2-klein-9B-Blitz-ComfyUI"
     },
     {
       "id": "bfl-flux-2-klein-4b-runware",
