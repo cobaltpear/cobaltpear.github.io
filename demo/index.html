@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-STtA9D4KmUul8LXfvDrUDZJgXAcEp5pyO/W+5dMY4M4=' 'sha256-hnJJc+3HE09cYW8DuOYYQ3YZCIgaWzzj/BtxtZDAXgw=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-STtA9D4KmUul8LXfvDrUDZJgXAcEp5pyO/W+5dMY4M4=' 'sha256-uPaI6hjANcbsF7BXk81vBmz+FgZ/3gAPWETmsvCpSJY=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEMO Cobalt Pear — API UI</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23F4EFE8%22/%3E%3Cg transform=%22translate%2836 30%29 scale%280.86%29%22%3E%3Cpath d=%22M256 120 C 296 120, 312 160, 314 205 C 316 250, 400 290, 400 360 C 400 430, 330 462, 256 462 C 182 462, 112 430, 112 360 C 112 290, 196 250, 198 205 C 200 160, 216 120, 256 120 Z%22 fill=%22%230047AB%22/%3E%3Cpath d=%22M256 122 C 258 100, 266 80, 280 66%22 fill=%22none%22 stroke=%22%230047AB%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M272 98 C 300 66, 346 60, 380 70 C 362 108, 320 118, 276 108 Z%22 fill=%22%230047AB%22/%3E%3C/g%3E%3C/svg%3E">
@@ -59,6 +59,17 @@ form .right { display: flex; align-items: center; gap: 6px; min-width: 0; }
 #pic-menu .grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
 body:not(.all-shown) #pic-menu .grid img { filter: blur(12px); }
 .turn .p img { display: block; margin-bottom: 4px; }
+/* «Stuck here?» — a small button that floats bottom right, above the prompt box on the chat (2026-12-27 재헌) */
+#help { position: fixed; right: 16px; bottom: calc(var(--form-h, 137px) + 12px); z-index: 3; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; cursor: pointer; }
+#form[hidden] ~ #help { bottom: 12px; }  /* other screens: no prompt box — in CSS, so it is in place from the first paint */
+#help-box { max-width: 420px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); padding: 16px; }
+#help-box::backdrop { background: rgb(0 0 0 / .5); }
+#help-box textarea { box-sizing: border-box; height: auto; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg); }
+#help-box .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+#help-box pre { margin: 4px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font: 13px/1.4 ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; max-height: 9em; overflow: auto; }
+#help-box .go { padding: 6px 14px; border-radius: 999px; background: var(--text); color: var(--bg); text-decoration: none; font-weight: 600; }
+#help-box .row .pill { padding: 6px 14px; }
+#help-box .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; cursor: pointer; }
 #models { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .chip { padding: 4px 10px; border-radius: 999px; font-size: 14px; color: var(--muted); cursor: pointer; }
@@ -209,7 +220,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. The file does not include keys, tokens or pictures. Paste keys and tokens again after loading. Download the pictures you want to keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.27.11 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
+  <div class="hint">Cobalt Pear 2026.12.27.12 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -250,6 +261,19 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <div class="add file-add"><span class="hint">or</span><label class="pill">Choose a pack or ComfyUI workflow (.json)…<input id="pack-file" type="file" accept=".json,application/json" multiple hidden></label></div>
   </div></div>
 </form></div>
+<button id="help" type="button" hidden>Stuck here?</button>
+<dialog id="help-box" aria-labelledby="help-title">
+  <b id="help-title">Stuck here?</b>
+  <div id="help-form">
+    <label for="help-text" class="hint" style="display:block;margin-top:10px;font-size:14px">What happened? (optional)</label>
+    <textarea id="help-text" rows="4" maxlength="400" placeholder="For example: the picture never came back"></textarea>
+    <div class="hint" style="margin-top:10px">What will be sent, exactly as shown. Anything that looks like a key becomes ***.</div>
+    <pre id="help-preview" aria-live="polite"></pre>
+    <div class="hint">No name and nothing else about you. We read it to make the app clearer.</div>
+    <div class="row"><button type="button" class="pill" id="help-x">Cancel</button><button type="button" class="go" id="help-send">Send</button></div>
+  </div>
+  <p id="help-done" hidden></p>
+</dialog>
 <script>
 // DEMO — fake RunPod: no key or endpoint is checked, nothing leaves the browser except fetching packs from GitHub.
 // The "image" is drawn here: its colors come from the seed (same seed = same picture), the prompt is written on it.
@@ -349,7 +373,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.27.11";
+const VERSION = "2026.12.27.12";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -1292,10 +1316,41 @@ function showView() {
   $("feed").hidden = $("form").hidden = $("reveal-all").hidden = !!v;
   document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + v));
   scrollTo(0, scrollAt[v] ?? (v ? 0 : document.body.scrollHeight));
+  $("help").hidden = false;  // «Stuck here?» shows once the screen (and so its place) is known — never in one place, then another
   if (was === "models") leaveModels();
   if (was === "settings") leaveSettings();
 }
 addEventListener("hashchange", showView);
+// «Stuck here?» — the same as the manual's button (stuck/worker.js · Cloudflare): sends this screen's name and the note, no name, no GitHub account.
+// The live app (cobaltpear.github.io) may send; anywhere else (a saved copy, the preview) it can't, so it points to Discussions instead.
+{
+  const STUCK = "https://cobaltpear-stuck.cobaltpear.workers.dev/stuck", ASK = "https://github.com/cobaltpear/cobaltpear.github.io/discussions";
+  const box = $("help-box"), text = $("help-text"), done = $("help-done");
+  const scrub = t => String(t).replace(/\b(rpa|hf|sk|cp)_[\w-]+/gi, "***").replace(/[A-Za-z0-9_-]{32,}/g, "***");  // *** reads as hidden; … would read as cut off
+  const lastError = () => { for (const t of [...turns].reverse()) for (const it of [...t.items].reverse()) if (it.status === "ERROR") return `${it.label}: ${it.error}`; return "none"; };
+  const note = () => {
+    const say = text.value.trim().slice(0, 400);
+    const more = `[${VERSION} · ${packs.length} models · last error: ${lastError()}]`;  // always: what we need to fix it — the box shows it before sending
+    return scrub([say, more].filter(Boolean).join(" ")).slice(0, 500);
+  };
+  const show = () => { $("help-preview").textContent = `screen: ${view || "chat"}\n${note() || "(nothing typed)"}`; };  // the exact note the button sends
+  text.addEventListener("input", show);
+  $("help").addEventListener("click", () => { $("help-form").hidden = false; done.hidden = true; show(); box.showModal(); text.focus(); });
+  $("help-x").addEventListener("click", () => box.close());
+  $("help-send").addEventListener("click", async () => {
+    let ok = false;
+    try { ok = (await fetch(STUCK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ site: "cobaltpear", page: NS ? "demo" : "app", step: view || "chat", note: note() }) })).ok; } catch {}
+    $("help-form").hidden = true; done.hidden = false;
+    done.innerHTML = ok ? `Thanks. We read these and make the app clearer. Need an answer? Ask in <a href="${ASK}" target="_blank" rel="noopener">Discussions ↗</a>.`
+                        : `That didn't go through. You can ask in <a href="${ASK}" target="_blank" rel="noopener">Discussions ↗</a>.`;
+    if (ok) text.value = "";
+  });
+  // keep the button above the prompt box on the chat
+  const form = $("form"), place = () => form.hidden || document.documentElement.style.setProperty("--form-h", form.offsetHeight + "px");
+  place();  // right away, before the first paint
+  new ResizeObserver(place).observe(form);
+  addEventListener("hashchange", place);
+}
 $("models-form").addEventListener("submit", e => { e.preventDefault(); location.hash = ""; });  // Done = back to the chat
 $("settings-form").addEventListener("submit", e => { e.preventDefault(); location.hash = ""; });  // Enter = back to the chat
 // Backup — everything this site keeps in localStorage (plugins too) except keys and tokens; results stay in IndexedDB
