@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ymGx2EIJpCd5adpR+EQrcIelq9nUygAnSy+/nnHIqXU=' 'unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZTp06f5JkkEeH72YTp5eqez1MqU0buWHwyRhe05+ivw=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cobalt Pear — API UI</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23F4EFE8%22/%3E%3Cg transform=%22translate%2836 30%29 scale%280.86%29%22%3E%3Cpath d=%22M256 120 C 296 120, 312 160, 314 205 C 316 250, 400 290, 400 360 C 400 430, 330 462, 256 462 C 182 462, 112 430, 112 360 C 112 290, 196 250, 198 205 C 200 160, 216 120, 256 120 Z%22 fill=%22%230047AB%22/%3E%3Cpath d=%22M256 122 C 258 100, 266 80, 280 66%22 fill=%22none%22 stroke=%22%230047AB%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M272 98 C 300 66, 346 60, 380 70 C 362 108, 320 118, 276 108 Z%22 fill=%22%230047AB%22/%3E%3C/g%3E%3C/svg%3E">
@@ -220,7 +220,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. The file does not include keys, tokens or pictures. Paste keys and tokens again after loading. Download the pictures you want to keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.28.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
+  <div class="hint">Cobalt Pear 2026.12.28.2 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -308,7 +308,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.28.1";
+const VERSION = "2026.12.28.2";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -2133,11 +2133,16 @@ const plugins = store.get("plugins", []), running = [];
 function showPlugins() {
   $("plugin-list").innerHTML = running.map(x => `<div class="add"><span>✓ ${esc(x.name)} · ${x.id === "plus" ? (plusEnded ? `ended ${esc(plusMonth)} — your models keep working · <a href="https://cobaltpear.gumroad.com/l/plus" target="_blank" rel="noopener">Renew ↗</a>` : `add Civitai models until ${esc(plusMonth)}`) : esc(x.version)}</span>${BUNDLED.includes(x) ? "" : `<button class="pill" type="button" data-plugin-del="${esc(x.id)}">Remove</button>`}</div>`).join("");
 }
+// a signed plugin's code runs as a module from a blob: URL, so the page's CSP needs no 'unsafe-eval'
+async function runPlugin(code) {
+  const u = URL.createObjectURL(new Blob([`export default app => {\n${code}\n};`], { type: "text/javascript" }));
+  try { (await import(u)).default(pluginApp); } finally { URL.revokeObjectURL(u); }
+}
 async function startPlugins() {
   features(pluginApp);
   for (const x of [...BUNDLED, ...plugins.filter(x => !BUNDLED.some(b => b.id === x.id))]) {
     if (x.api !== PLUGIN_API || !await signedOk(x)) continue;
-    try { x.id === "plus" ? plusFeatures(pluginApp, plusUntil(x.version)) : new Function("app", x.code)(pluginApp); running.push(x); } catch (e) { console.error(`plugin ${x.name}:`, e); }
+    try { x.id === "plus" ? plusFeatures(pluginApp, plusUntil(x.version)) : await runPlugin(x.code); running.push(x); } catch (e) { console.error(`plugin ${x.name}:`, e); }
   }
   showPlugins();
   pluginApp.refresh();
