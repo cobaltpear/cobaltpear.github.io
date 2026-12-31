@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GUoqcLQKRss1UzQ7G1sUViL/g2vw0S5NalW2buIw1FM=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-47boR6wGrI03+ycOWfV+dKFj2gCoekeR8w3QB08J1Ds=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cobalt Pear — API UI</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23F4EFE8%22/%3E%3Cg transform=%22translate%2836 30%29 scale%280.86%29%22%3E%3Cpath d=%22M256 120 C 296 120, 312 160, 314 205 C 316 250, 400 290, 400 360 C 400 430, 330 462, 256 462 C 182 462, 112 430, 112 360 C 112 290, 196 250, 198 205 C 200 160, 216 120, 256 120 Z%22 fill=%22%230047AB%22/%3E%3Cpath d=%22M256 122 C 258 100, 266 80, 280 66%22 fill=%22none%22 stroke=%22%230047AB%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M272 98 C 300 66, 346 60, 380 70 C 362 108, 320 118, 276 108 Z%22 fill=%22%230047AB%22/%3E%3C/g%3E%3C/svg%3E">
@@ -196,14 +196,14 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 <header>
   <b><a class="about" href="#"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23F4EFE8%22/%3E%3Cg transform=%22translate%2836 30%29 scale%280.86%29%22%3E%3Cpath d=%22M256 120 C 296 120, 312 160, 314 205 C 316 250, 400 290, 400 360 C 400 430, 330 462, 256 462 C 182 462, 112 430, 112 360 C 112 290, 196 250, 198 205 C 200 160, 216 120, 256 120 Z%22 fill=%22%230047AB%22/%3E%3Cpath d=%22M256 122 C 258 100, 266 80, 280 66%22 fill=%22none%22 stroke=%22%230047AB%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M272 98 C 300 66, 346 60, 380 70 C 362 108, 320 118, 276 108 Z%22 fill=%22%230047AB%22/%3E%3C/g%3E%3C/svg%3E" alt="">Cobalt Pear</a></b>
   <nav><a href="#">Chat</a><a href="#models">Models</a><a href="#settings">Settings</a><a href="#price">Pricing</a><a href="#about">About</a></nav>
-  <a id="update" class="pill plus" target="_blank" rel="noopener" hidden>Update ↗</a>
+  <a id="update" class="pill plus" hidden>Update ↗</a>
   <button id="reveal-all" class="pill" type="button">Show all</button>
 </header>
 <main id="feed"></main>
 <form id="form"><div class="box">
-  <div id="pic" hidden><img alt=""><video muted playsinline hidden></video><button id="pic-x" class="pill" type="button" title="Remove the picture">✕</button><span id="pic-unused" hidden>No chosen model takes a picture (Image To …), so the picture is not used</span></div><input id="pic-file" type="file" accept="image/*" hidden><div id="pic-menu" hidden></div>
+  <div id="pic" hidden><video muted playsinline hidden></video><button id="pic-x" class="pill" type="button" title="Remove the picture">✕</button><span id="pic-unused" hidden>No chosen model takes a picture (Image To …), so the picture is not used</span></div><input id="pic-file" type="file" accept="image/*" hidden><div id="pic-menu" hidden></div>
   <textarea id="prompt" placeholder="Prompt (Enter to send · Shift+Enter for a new line)" required></textarea>
-  <div class="row"><div id="models"></div><span class="right"><span id="lora-wrap"><button id="lora-btn" class="pill" type="button" title="The LoRAs this picture uses" hidden>LoRA</button><div id="lora-menu" hidden></div></span><button id="attach" class="pill" type="button" title="The picture to start from (or drop or paste one)" hidden>Picture</button><select id="shape" title="The picture's shape. A model that starts from a picture keeps that picture's shape." hidden><option value="landscape">Landscape</option><option value="square">Square</option><option value="portrait">Portrait</option></select><input id="negative" type="search" autocomplete="off" placeholder="Negative" title="Words to avoid. Leave empty (✕) to use each model's own." hidden><input id="count" type="search" inputmode="numeric" autocomplete="off" placeholder="×1" title="Bulk requests: how many of each line (a line ending in ×3 makes 3)" hidden><input id="seed" type="search" inputmode="numeric" autocomplete="off" placeholder="Seed" title="Empty = random each time"><button id="send" title="Send">↑</button></span></div>
+  <div class="row"><div id="models"></div><div class="right"><div id="lora-wrap"><button id="lora-btn" class="pill" type="button" title="The LoRAs this picture uses" hidden>LoRA</button><div id="lora-menu" hidden></div></div><button id="attach" class="pill" type="button" title="The picture to start from (or drop or paste one)" hidden>Picture</button><select id="shape" title="The picture's shape. A model that starts from a picture keeps that picture's shape." hidden><option value="landscape">Landscape</option><option value="square">Square</option><option value="portrait">Portrait</option></select><input id="negative" type="search" autocomplete="off" placeholder="Negative" title="Words to avoid. Leave empty (✕) to use each model's own." hidden><input id="count" type="search" inputmode="numeric" autocomplete="off" placeholder="×1" title="Bulk requests: how many of each line (a line ending in ×3 makes 3)" hidden><input id="seed" type="search" inputmode="numeric" autocomplete="off" placeholder="Seed" title="Empty = random each time"><button id="send" title="Send">↑</button></div></div>
 </div></form>
 <div id="v-settings" class="sheet page" hidden><form class="card" id="settings-form">
   <b>Settings</b>
@@ -220,7 +220,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. The file does not include keys, tokens or pictures. Paste keys and tokens again after loading. Download the pictures you want to keep.</div>
-  <div class="hint">Cobalt Pear 2026.12.28.3 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
+  <div class="hint">Cobalt Pear 2026.12.31.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -308,7 +308,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2026.12.28.3";
+const VERSION = "2026.12.31.1";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
@@ -1551,7 +1551,7 @@ function fitPicture() {
 function setPicture(blob) {
   if (picUrl) URL.revokeObjectURL(picUrl);
   picture = blob || null; picUrl = picture ? URL.createObjectURL(picture) : ""; picAspect = 0;
-  const img = $("pic").querySelector("img"), vid = $("pic").querySelector("video");
+  const vid = $("pic").querySelector("video"), img = $("pic").querySelector("img") || $("pic").insertBefore(Object.assign(new Image(), { alt: "" }), vid);  // made when first needed: an <img> may not stand without src
   img.hidden = isVideo(picture); vid.hidden = !isVideo(picture);
   if (isVideo(picture)) { vid.onloadedmetadata = () => { if (blob === picture) picAspect = vid.videoWidth / vid.videoHeight; }; vid.src = picUrl; img.removeAttribute("src"); }
   else { if (picture) createImageBitmap(picture).then(b => { if (blob === picture) picAspect = b.width / b.height; }, () => {}); img.src = picUrl; vid.removeAttribute("src"); }
@@ -2187,7 +2187,7 @@ async function checkUpdate() {
     const u = new URL(location.href);
     // the site never shows the button: if the new copy is not there yet (just published), the next visit gets it
     if (u.origin === new URL(UPDATE_URL).origin) { if (u.searchParams.get("v") !== v) { u.searchParams.set("v", v); location.replace(u); } return; }
-    Object.assign($("update"), { href: GET_URL || UPDATE_URL, title: `Version ${v} is available. This page is ${VERSION}.`, hidden: false });
+    Object.assign($("update"), { href: GET_URL || UPDATE_URL, target: "_blank", rel: "noopener", title: `Version ${v} is available. This page is ${VERSION}.`, hidden: false });
   } catch {}
 }
 if (new URL(location.href).searchParams.get("v") === VERSION) history.replaceState(null, "", location.pathname + location.hash);  // the new copy came — tidy the address
