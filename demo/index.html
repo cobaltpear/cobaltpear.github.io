@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-STtA9D4KmUul8LXfvDrUDZJgXAcEp5pyO/W+5dMY4M4=' 'sha256-ZI5E17REgpPB8TerrR86w7VHIaORXoavGvqv1DdDNbo=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-STtA9D4KmUul8LXfvDrUDZJgXAcEp5pyO/W+5dMY4M4=' 'sha256-bEG5A5X7cNi6HHMJcfxeK+QRRxB4FlWUSsa28jeZoTc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEMO Cobalt Pear — API UI</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23F4EFE8%22/%3E%3Cg transform=%22translate%2836 30%29 scale%280.86%29%22%3E%3Cpath d=%22M256 120 C 296 120, 312 160, 314 205 C 316 250, 400 290, 400 360 C 400 430, 330 462, 256 462 C 182 462, 112 430, 112 360 C 112 290, 196 250, 198 205 C 200 160, 216 120, 256 120 Z%22 fill=%22%230047AB%22/%3E%3Cpath d=%22M256 122 C 258 100, 266 80, 280 66%22 fill=%22none%22 stroke=%22%230047AB%22 stroke-width=%2214%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M272 98 C 300 66, 346 60, 380 70 C 362 108, 320 118, 276 108 Z%22 fill=%22%230047AB%22/%3E%3C/g%3E%3C/svg%3E">
@@ -220,7 +220,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
   <label>Backup</label>
   <div class="add"><button id="backup-save" class="pill" type="button">Save to a file</button><label class="pill">Load from a file…<input id="backup-load" type="file" accept=".json,application/json" hidden></label></div>
   <div class="hint" id="backup-state">Models, endpoint IDs, LoRAs and settings in one file, to bring back after clearing site data or in another browser. The file does not include keys, tokens or pictures. Paste keys and tokens again after loading. Download the pictures you want to keep.</div>
-  <div class="hint">Cobalt Pear 2027.01.01.1 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
+  <div class="hint">Cobalt Pear 2027.01.01.2 · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener">Feedback ↗</a> (you can paste screenshots)</div>
 </form></div>
 <div id="v-price" class="sheet page" hidden><div class="card">
   <b>Pricing</b>
@@ -229,6 +229,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
     <li><b>Plus</b>: $29. Add any number of models from the Civitai tab (popular ones, links or worker repos) until the month in its name. Plus 2028.03 works through March 31, 2028, 23:59 UTC. Models added with Plus keep working after that month. Renewing from an earlier Plus is $15. 14-day money back guarantee. <a href="https://cobaltpear.github.io/docs/plus/" target="_blank" rel="noopener">What Plus adds ↗</a> · <a href="https://cobaltpear.gumroad.com/l/plus" target="_blank" rel="noopener">Get Plus ↗</a></li>
   </ul>
   <div class="hint">You pay RunPod for the GPU, by the second, only while a worker is making pictures. A worker turns itself off when idle and then costs nothing. <a href="https://cobaltpear.github.io/docs/cost-and-speed/" target="_blank" rel="noopener">Cost and speed ↗</a></div>
+  <div class="hint"><a href="https://cobaltpear.github.io/docs/terms/" target="_blank" rel="noopener">Terms ↗</a> · <a href="https://cobaltpear.github.io/docs/privacy/" target="_blank" rel="noopener">Privacy ↗</a></div>
 </div></div>
 <div id="v-about" class="sheet page" hidden><div class="card">
   <b>About</b>
@@ -239,7 +240,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
     <li>The GPU runs on your own RunPod account. You pay only for the pictures you make.</li>
     <li>Your key, prompts and pictures go from your browser straight to RunPod. They are saved only in your browser. Cobalt Pear records nothing about you.</li>
   </ul>
-  <div class="hint"><a href="https://cobaltpear.github.io/docs/" target="_blank" rel="noopener">Manual ↗</a> · <a href="https://cobaltpear.github.io/docs/setup/" target="_blank" rel="noopener">Setup ↗</a> · <a href="https://cobaltpear.github.io/docs/news/" target="_blank" rel="noopener">News ↗</a> · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener" title="Questions, bugs and ideas on GitHub. You can paste screenshots.">Feedback ↗</a></div>
+  <div class="hint"><a href="https://cobaltpear.github.io/docs/" target="_blank" rel="noopener">Manual ↗</a> · <a href="https://cobaltpear.github.io/docs/setup/" target="_blank" rel="noopener">Setup ↗</a> · <a href="https://cobaltpear.github.io/docs/news/" target="_blank" rel="noopener">News ↗</a> · <a href="https://github.com/cobaltpear/cobaltpear.github.io/discussions" target="_blank" rel="noopener" title="Questions, bugs and ideas on GitHub. You can paste screenshots.">Feedback ↗</a> · <a href="https://cobaltpear.github.io/docs/terms/" target="_blank" rel="noopener">Terms ↗</a> · <a href="https://cobaltpear.github.io/docs/privacy/" target="_blank" rel="noopener">Privacy ↗</a></div>
 </div></div>
 <div id="v-models" class="sheet page" hidden><form class="card" id="models-form">
   <b>Models</b>
@@ -373,7 +374,7 @@ body:not(.tune) [data-lora-w], body:not(.tune) [data-lora-s] { display: none; }
 // The key lives in memory only (gone on reload); packs and endpoint IDs in localStorage; results with their files in IndexedDB (kept across reloads).
 // Built from standalone/src/page.html by standalone/build.py — edit the source, not simple.html.
 const RUNPOD_API = "https://api.runpod.ai/v2";
-const VERSION = "2027.01.01.1";
+const VERSION = "2027.01.01.2";
 // The app's words by language (src/lang/*.json): new and changed text goes there, called by tr("key", {name: value}).
 // Same file shape as i18next (flat keys, {{name}} slots), so moving to it later means loading these files there with keySeparator: false.
 // The browser's language picks; a word a language lacks comes in English. Values are put in as given — escape them first.
